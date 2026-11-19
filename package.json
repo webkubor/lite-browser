@@ -1,0 +1,10 @@
+{
+  "name": "mailcase",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "cli": "bun src/cli.ts"
+  }
+}
