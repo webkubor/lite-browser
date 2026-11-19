@@ -28,10 +28,23 @@ bun run cli latest case-abc123@mailcase.local  # 查最近一封
 
 环境变量 `MAILCASE_MAILPIT_URL` 指定 Mailpit 地址（默认 `http://127.0.0.1:8025`）。
 
+## v0.1（当前）
+
+- **IMAP 驱动**：对真实邮箱收码，覆盖存量账户池三大域名——
+  - `@icloud.com` / `@gmail.com`：应用专用密码（Apple ID / Google 账号安全页生成）；
+  - `@outlook.com` / `@hotmail.com`：微软个人版已禁用 IMAP 基础认证，走 XOAUTH2 access token；
+  - 域名→服务器预设见 `IMAP_PRESETS`，未知域名报错不猜。
+- **收码 CLI**：`mailcase imap <addr>`，凭据从环境变量读（`MAILCASE_IMAP_PASSWORD` / `MAILCASE_IMAP_TOKEN`），不进 argv、不落盘。
+
+```bash
+export MAILCASE_IMAP_PASSWORD='xxxx-xxxx-xxxx'   # icloud/gmail 应用专用密码
+bun run cli imap {{EMAIL_39y6ubgr}}              # 阻塞等到验证码并打印
+```
+
 ## 路线
 
-- **v0.1 catch-all 域名驱动**：`任意名@你的域名` 真实收信，覆盖端到端测试（域名购买需拍板）。
-- **v0.2 Mailosaur / MailSlurp 驱动**：覆盖第三方真实站点的注册流测试。
+- **v0.2 批量接入**：与 GHAM 账户池对接，按账户批量收码（凭据走托管，不进代码）。
+- **v0.3 Mailosaur / MailSlurp 驱动**：覆盖第三方真实站点的注册流测试。
 
 ## 开发
 
