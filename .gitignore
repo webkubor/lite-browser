@@ -5,5 +5,9 @@ node_modules/
 dist/
 bin/
 coverage/
+target/
+data/
+mailpit-data/
+.env
 # agent 的 worktree 落点（.claude/worktrees/…）—— 是工作副本不是源码
 .claude/
