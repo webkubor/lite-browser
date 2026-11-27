@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: bun install --frozen-lockfile
+      - run: cargo fmt --all -- --check
+      - run: cargo check
+      - run: bun run build
+      - run: node --check src/browser-worker.mjs
+      - run: bun --check src/mail-worker.ts
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag lite-browser:ci .

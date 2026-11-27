@@ -20,6 +20,7 @@ export const IMAP_PRESETS: Record<string, { host: string; port: number }> = {
   'outlook.com': { host: 'outlook.office365.com', port: 993 },
   'hotmail.com': { host: 'outlook.office365.com', port: 993 },
   'live.com': { host: 'outlook.office365.com', port: 993 },
+  '163.com': { host: 'imap.163.com', port: 993 },
 }
 
 /** 解析邮箱地址对应的 IMAP 预设；未知域名返回 null（不猜服务器） */

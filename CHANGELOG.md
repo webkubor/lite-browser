@@ -2,11 +2,12 @@
 
 ## [2.0.0] - 2026-11-27 — 1.0MCP 自托管应用
 
-> **一句话摘要**：把 `device-passport`、`mailcase` 和 `lite-browser` 收敛为 Rust 自托管应用，提供本地邮箱、浏览器档案、代理池与 MCP 控制台。
+> **一句话摘要**：把 `device-passport`、`mailcase` 和 `lite-browser` 收敛为 Rust 自托管应用，提供 163 真实邮箱、本地测试邮箱、浏览器档案、代理池与 MCP 控制台。
 
 ### ✨ 新增特性 (What's New)
-- 新增 Rust HTTP/MCP 服务与本地 SQLite 数据库，支持本地邮箱、邮件收发、浏览器档案和代理配置。
+- 新增 Rust HTTP/MCP 服务与本地 SQLite 数据库，支持 163 真实邮箱、本地测试邮箱、浏览器档案和代理配置。
 - 集成 Mailpit 本地邮件服务；邮件正文保存在持久化数据卷，可通过控制台和 MCP 读取。
+- 集成 `mailcase` 的 163 IMAP 收信与 Rust TLS SMTP 发信；SQLite 保存账号信息和环境变量引用，不保存授权码。
 - 集成 Camoufox + Playwright 按需浏览器 Worker；未启动浏览器时，邮箱服务不下载浏览器内核。
 - 将 `device-passport` 与 `mailcase` 纳入同一仓库并保留各自 Git 历史。
 - 新增 Docker Compose 自托管部署、访问令牌与 HTTPS 反向代理部署说明。
@@ -20,7 +21,7 @@
 
 ### ⚠️ 破坏性变更与迁移 (Breaking Changes & Migration)
 - 项目从 CLI 浏览器自动化工具转为 Rust 自托管应用，主版本升级至 2.0.0。旧 CLI 源码仍可在仓库中通过 `bun run legacy -- <参数>` 调用；部署入口改为 Docker Compose。
-- 本地邮箱默认使用 `mailcase.test`，仅在本地 Mailpit 内收发，不提供公网 MX 投递或真实 IMAP 邮箱托管。
+- `mailbox_*` 工具创建的 `mailcase.test` 地址仍是本地 Mailpit 测试别名；真实邮箱通过 `email_account_*` 连接 163。Outlook OAuth2 尚未在本版接通。
 - Camoufox 内核在首次启动浏览器档案时下载，macOS ARM64 下载体积约 1.3GB；邮箱功能可在不下载浏览器时运行。
 
 ### 📦 安装与升级 (Install & Upgrade)

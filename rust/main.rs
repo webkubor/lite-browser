@@ -1,7 +1,9 @@
+mod email;
 mod server;
 mod store;
 mod worker;
 
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::{env, path::PathBuf};
 use tokio::{fs, signal};
@@ -18,6 +20,7 @@ pub struct Config {
     pub smtp_port: u16,
     pub mail_domain: String,
     pub node_modules: PathBuf,
+    pub mail_worker: PathBuf,
 }
 
 impl Config {
@@ -48,6 +51,13 @@ impl Config {
             node_modules: env::var_os("LITE_BROWSER_NODE_MODULES")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| env::current_dir().unwrap_or_default().join("node_modules")),
+            mail_worker: env::var_os("LITE_BROWSER_MAIL_WORKER")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| {
+                    env::current_dir()
+                        .unwrap_or_default()
+                        .join("src/mail-worker.ts")
+                }),
         })
     }
 }
@@ -64,6 +74,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err("Set LITE_BROWSER_API_TOKEN to a unique value of at least 32 characters before binding beyond localhost.".into());
     }
+    #[cfg(unix)]
     fs::set_permissions(&config.data_dir, std::fs::Permissions::from_mode(0o700)).await?;
     let listener = tokio::net::TcpListener::bind((config.host.as_str(), config.port)).await?;
     let db = store::open(config.data_dir.join("lite-browser.sqlite"))?;

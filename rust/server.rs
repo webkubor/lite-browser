@@ -53,6 +53,12 @@ pub fn router(config: Config, db: Store, worker: BrowserWorker) -> Router {
         .route("/api/mailboxes", post(mailbox_create))
         .route("/api/mailboxes/{id}/messages", get(mailbox_messages))
         .route("/api/mailboxes/{id}/send", post(mailbox_send))
+        .route("/api/email-accounts", post(email_account_create))
+        .route(
+            "/api/email-accounts/{id}/messages",
+            get(email_account_messages),
+        )
+        .route("/api/email-accounts/{id}/send", post(email_account_send))
         .route("/mcp", post(mcp))
         .with_state(state)
 }
@@ -92,8 +98,11 @@ async fn state_view(State(state): State<AppState>, headers: HeaderMap) -> ApiRes
     let mailboxes = db.prepare("SELECT id, address, label, created_at FROM mailboxes ORDER BY created_at DESC")
         .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"address":r.get::<_,String>(1)?,"label":r.get::<_,String>(2)?,"createdAt":r.get::<_,String>(3)?})))
         .map_err(internal)?.collect::<Result<Vec<_>,_>>().map_err(internal)?;
+    let email_accounts = db.prepare("SELECT id, address, label, provider, created_at FROM email_accounts ORDER BY created_at DESC")
+        .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"address":r.get::<_,String>(1)?,"label":r.get::<_,String>(2)?,"provider":r.get::<_,String>(3)?,"createdAt":r.get::<_,String>(4)?})))
+        .map_err(internal)?.collect::<Result<Vec<_>,_>>().map_err(internal)?;
     Ok(Json(
-        json!({"proxies":proxies,"profiles":profiles,"mailboxes":mailboxes}),
+        json!({"proxies":proxies,"profiles":profiles,"mailboxes":mailboxes,"emailAccounts":email_accounts}),
     ))
 }
 
@@ -396,6 +405,125 @@ async fn mailbox_send(
     Ok(Json(json!({"accepted":true,"to":address})))
 }
 
+#[derive(Deserialize)]
+struct EmailAccountInput {
+    address: String,
+    label: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ExternalSendInput {
+    to: String,
+    subject: String,
+    text: String,
+}
+
+#[derive(Clone)]
+struct EmailAccount {
+    address: String,
+    provider: String,
+}
+
+async fn email_account_create(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(input): Json<EmailAccountInput>,
+) -> ApiResult<Json<Value>> {
+    authorize(&headers, &state)?;
+    Ok(Json(register_163_account(&state, input).await?))
+}
+
+async fn register_163_account(state: &AppState, input: EmailAccountInput) -> ApiResult<Value> {
+    let address = input.address.trim().to_lowercase();
+    if address.len() > 254
+        || address
+            .rsplit_once('@')
+            .is_none_or(|(_, domain)| domain != "163.com")
+    {
+        return Err(bad("This first integration accepts an @163.com address."));
+    }
+    let label = input.label.unwrap_or_else(|| "163 mailbox".into());
+    let label = label.trim();
+    if label.is_empty() || label.len() > 64 {
+        return Err(bad("Mailbox label must contain 1–64 characters."));
+    }
+    let messages = crate::email::list_163_messages(&state.config.mail_worker, &address, 1)
+        .await
+        .map_err(bad)?;
+    let id = Uuid::new_v4().to_string();
+    let db = state.db.lock().map_err(internal)?;
+    db.execute(
+        "INSERT INTO email_accounts(id,address,label,provider,secret_ref) VALUES(?,?,?,'163','env:MAILCASE_IMAP_PASSWORD')",
+        params![id, address, label],
+    )
+    .map_err(internal)?;
+    Ok(
+        json!({"id":id,"address":address,"label":label,"provider":"163","imapVerified":true,"recentMessages":messages.as_array().map_or(0,Vec::len)}),
+    )
+}
+
+fn find_email_account(state: &AppState, id: &str) -> ApiResult<EmailAccount> {
+    let db = state.db.lock().map_err(internal)?;
+    db.query_row(
+        "SELECT id,address,provider FROM email_accounts WHERE id=?",
+        [id],
+        |row| {
+            Ok(EmailAccount {
+                address: row.get(1)?,
+                provider: row.get(2)?,
+            })
+        },
+    )
+    .map_err(|_| ApiError(StatusCode::NOT_FOUND, "Email account not found.".into()))
+}
+
+async fn email_account_messages(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> ApiResult<Json<Value>> {
+    authorize(&headers, &state)?;
+    Ok(Json(read_email_account(&state, &id).await?))
+}
+
+async fn read_email_account(state: &AppState, id: &str) -> ApiResult<Value> {
+    let account = find_email_account(state, id)?;
+    if account.provider != "163" {
+        return Err(bad("This mailbox provider is not enabled yet."));
+    }
+    crate::email::list_163_messages(&state.config.mail_worker, &account.address, 20)
+        .await
+        .map_err(internal)
+}
+
+async fn email_account_send(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(input): Json<ExternalSendInput>,
+) -> ApiResult<Json<Value>> {
+    authorize(&headers, &state)?;
+    Ok(Json(send_from_email_account(&state, &id, input).await?))
+}
+
+async fn send_from_email_account(
+    state: &AppState,
+    id: &str,
+    input: ExternalSendInput,
+) -> ApiResult<Value> {
+    if input.subject.len() > 998 || input.text.len() > 100_000 || input.to.len() > 254 {
+        return Err(bad("Email exceeds the supported size limit."));
+    }
+    let account = find_email_account(state, id)?;
+    if account.provider != "163" {
+        return Err(bad("This mailbox provider is not enabled yet."));
+    }
+    crate::email::send_163_message(&account.address, &input.to, &input.subject, &input.text)
+        .await
+        .map_err(internal)?;
+    Ok(json!({"accepted":true,"from":account.address,"to":input.to}))
+}
+
 const TOOLS: &str = r#"[
  {"name":"profile_list","description":"List persistent browser profiles and their proxy bindings.","inputSchema":{"type":"object","properties":{}}},
  {"name":"profile_create","description":"Create a persistent browser profile and device identity, optionally pinned to a proxy.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"os":{"type":"string"},"locale":{"type":"string"},"proxy_id":{"type":"string"}},"required":["name"]}},
@@ -412,7 +540,11 @@ const TOOLS: &str = r#"[
  {"name":"mailbox_create","description":"Register a local test email inbox in SQLite.","inputSchema":{"type":"object","properties":{"label":{"type":"string"}}}},
  {"name":"mailbox_list","description":"List registered local test inboxes.","inputSchema":{"type":"object","properties":{}}},
  {"name":"mailbox_messages","description":"Read messages received by a registered local inbox.","inputSchema":{"type":"object","properties":{"mailbox_id":{"type":"string"}},"required":["mailbox_id"]}},
- {"name":"mailbox_send","description":"Send a test message through the local SMTP capture service to a registered inbox.","inputSchema":{"type":"object","properties":{"mailbox_id":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["mailbox_id","subject","text"]}}
+ {"name":"mailbox_send","description":"Send a test message through the local SMTP capture service to a registered inbox.","inputSchema":{"type":"object","properties":{"mailbox_id":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["mailbox_id","subject","text"]}},
+ {"name":"email_account_add","description":"Connect and verify an existing 163.com mailbox. The app stores account metadata and an environment variable reference, never the password.","inputSchema":{"type":"object","properties":{"address":{"type":"string"},"label":{"type":"string"}},"required":["address"]}},
+ {"name":"email_account_list","description":"List connected real email accounts.","inputSchema":{"type":"object","properties":{}}},
+ {"name":"email_account_messages","description":"Read recent messages from a connected 163.com mailbox over IMAP.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"}},"required":["account_id"]}},
+ {"name":"email_account_send","description":"Send a message from a connected 163.com mailbox over authenticated SMTP.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"},"to":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["account_id","to","subject","text"]}}
 ]"#;
 
 async fn mcp(
@@ -583,6 +715,45 @@ async fn mcp_call(state: &AppState, name: &str, args: &Value) -> ApiResult<Value
             )
             .await?;
             Ok(result.0)
+        }
+        "email_account_add" => {
+            register_163_account(
+                state,
+                EmailAccountInput {
+                    address: args["address"].as_str().unwrap_or("").into(),
+                    label: args["label"].as_str().map(str::to_owned),
+                },
+            )
+            .await
+        }
+        "email_account_list" => {
+            let db = state.db.lock().map_err(internal)?;
+            let mut query = db
+                .prepare("SELECT id,address,label,provider,created_at FROM email_accounts ORDER BY created_at DESC")
+                .map_err(internal)?;
+            let accounts = query
+                .query_map([], |row| {
+                    Ok(json!({"id":row.get::<_,String>(0)?,"address":row.get::<_,String>(1)?,"label":row.get::<_,String>(2)?,"provider":row.get::<_,String>(3)?,"createdAt":row.get::<_,String>(4)?}))
+                })
+                .map_err(internal)?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(internal)?;
+            Ok(json!(accounts))
+        }
+        "email_account_messages" => {
+            read_email_account(state, args["account_id"].as_str().unwrap_or("")).await
+        }
+        "email_account_send" => {
+            send_from_email_account(
+                state,
+                args["account_id"].as_str().unwrap_or(""),
+                ExternalSendInput {
+                    to: args["to"].as_str().unwrap_or("").into(),
+                    subject: args["subject"].as_str().unwrap_or("").into(),
+                    text: args["text"].as_str().unwrap_or("").into(),
+                },
+            )
+            .await
         }
         _ => Err(bad("Unknown MCP tool.")),
     }

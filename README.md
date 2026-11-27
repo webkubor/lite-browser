@@ -12,6 +12,12 @@ docker compose up -d --build
 
 本机打开 `http://127.0.0.1:8787`。Compose 默认只监听回环地址；服务器远程访问请配置 HTTPS 反向代理，再转发到 `127.0.0.1:8787`。`.env` 中令牌用于网页和 MCP 的访问验证。应用数据保存在 `./data`，邮件正文保存在 `./mailpit-data`；重启容器后仍保留。
 
+## 平台支持
+
+- **服务器部署**：Linux AMD64/ARM64，通过 Docker Compose 运行。
+- **macOS / Windows**：可用 Docker Desktop 启动同一套服务，也可从源码运行 Rust 服务；原生构建由 macOS、Windows、Linux 三平台 CI 验证。原生运行时还需 Node.js、Bun 和 Mailpit。
+- **浏览器内核**：Camoufox 按当前主机平台下载，首次启动浏览器档案时才下载；邮箱功能不依赖它。
+
 ![lite-browser 控制台](assets/lite-browser-console.png)
 
 首次启动 Rust 服务不会下载浏览器。第一次启动某个浏览器档案时，Node.js 驱动会下载匹配的 Camoufox 浏览器内核到持久数据卷；目前 macOS ARM64 构建约 1.3GB。没有启动浏览器时，邮箱服务可独立使用。
@@ -20,13 +26,24 @@ docker compose up -d --build
 
 控制台或 MCP 可注册本地测试邮箱地址。邮件通过私有 Docker 网络中的 Mailpit SMTP 接收和发送，并可从应用控制台读取。地址默认使用 `mailcase.test`，通过 `LITE_BROWSER_MAIL_DOMAIN` 修改。
 
-这是本地测试收件箱，默认不接收公网邮件，也不向公网投递。接入自有域名的 MX 和真实 IMAP/SMTP 账号是后续工作。
+这是本地测试收件箱，默认不接收公网邮件，也不向公网投递。
+
+## 真实邮箱账号
+
+首批支持接入已有的 163 邮箱。应用会在 SQLite 保存地址、账号标签和密钥环境变量引用；授权码不写入数据库。服务进程通过 `MAILCASE_IMAP_PASSWORD` 读取 163 邮箱授权码，MCP 提供 `email_account_add`、`email_account_list`、`email_account_messages` 和 `email_account_send`。Outlook OAuth2 接入排在 163 收发闭环之后。
+
+本机启动时可通过 Kyvault 注入授权码：
+
+启动服务时，把密钥库中的 163 邮箱授权码注入 `MAILCASE_IMAP_PASSWORD` 环境变量。
+
+Docker 部署时把 `MAILCASE_IMAP_PASSWORD` 配置到仅服务进程可读的环境或 Secret，并将 `.env` 权限设为 `0600`。
 
 ## Agent 接入
 
 服务提供 MCP Streamable HTTP 入口：`https://你的域名/mcp`（本机直连为 `http://127.0.0.1:8787/mcp`）。可用工具包括：
 
-- 邮箱：`mailbox_create`、`mailbox_list`、`mailbox_messages`、`mailbox_send`
+- 本地测试邮箱：`mailbox_create`、`mailbox_list`、`mailbox_messages`、`mailbox_send`
+- 真实邮箱：`email_account_add`、`email_account_list`、`email_account_messages`、`email_account_send`（首批支持 163）
 - 浏览器：`profile_create`、`profile_list`、`browser_start`、`browser_navigate`、`browser_snapshot`、`browser_click`、`browser_fill`、`browser_close`
 - 代理：`proxy_add`、`proxy_list`
 

@@ -35,7 +35,7 @@ bun run cli latest case-abc123@mailcase.local  # 查最近一封
 - **IMAP 驱动**：对真实邮箱收码，覆盖存量账户池三大域名——
   - `@icloud.com` / `@gmail.com`：应用专用密码（Apple ID / Google 账号安全页生成）；
   - `@outlook.com` / `@hotmail.com`：微软个人版已禁用 IMAP 基础认证，走 XOAUTH2 access token；
-  - 域名→服务器预设见 `IMAP_PRESETS`，未知域名报错不猜。
+  - `@163.com`：IMAP 授权码；域名→服务器预设见 `IMAP_PRESETS`，未知域名报错不猜。
 - **收码 CLI**：`mailcase imap <addr>`，凭据从环境变量读（`MAILCASE_IMAP_PASSWORD` / `MAILCASE_IMAP_TOKEN`），不进 argv、不落盘。
 
 ```bash

@@ -1,21 +1,22 @@
 use rusqlite::{Connection, Result};
+use std::fs::OpenOptions;
+#[cfg(unix)]
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::{
-    fs::OpenOptions,
-    os::unix::fs::{OpenOptionsExt, PermissionsExt},
-};
 
 pub type Store = Arc<Mutex<Connection>>;
 
 pub fn open(path: impl AsRef<Path>) -> Result<Store> {
-    OpenOptions::new()
-        .create(true)
-        .write(true)
-        .mode(0o600)
+    let mut options = OpenOptions::new();
+    options.create(true).write(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    options
         .open(path.as_ref())
         .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
     let db = Connection::open(path)?;
+    #[cfg(unix)]
     std::fs::set_permissions(db.path().unwrap(), std::fs::Permissions::from_mode(0o600))
         .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
     db.pragma_update(None, "journal_mode", "WAL")?;
@@ -32,6 +33,11 @@ pub fn open(path: impl AsRef<Path>) -> Result<Store> {
         );
         CREATE TABLE IF NOT EXISTS mailboxes (
             id TEXT PRIMARY KEY, address TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS email_accounts (
+            id TEXT PRIMARY KEY, address TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
+            provider TEXT NOT NULL, secret_ref TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );",
     )?;
