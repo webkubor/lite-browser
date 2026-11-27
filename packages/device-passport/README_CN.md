@@ -4,6 +4,8 @@
 
 <h1 align="center">🛂 device-passport</h1>
 
+<p align="center"><em>作为 workspace package 维护在 <a href="https://github.com/webkubor/lite-browser">lite-browser</a> 中。</em></p>
+
 <p align="center">
   <strong>基于第一性原理的「有状态数字设备通行证」引擎 · 专为现代反爬、自动化矩阵号与高对抗数据采集设计</strong>
 </p>
@@ -522,7 +524,7 @@ npx device-passport inspect --seed production_user_102
   author = {webkubor and Open Source Contributors},
   title = {device-passport: Stateful Digital Device Passports for Modern Anti-Detection and Web Automation},
   year = {2026},
-  url = {https://github.com/webkubor/device-passport},
+  url = {https://github.com/webkubor/lite-browser/tree/main/packages/device-passport},
   version = {1.0.0}
 }
 ```

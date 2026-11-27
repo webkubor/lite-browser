@@ -60,6 +60,20 @@ export class MailpitProvider implements MailboxProvider {
     return parseSearch(await res.json())
   }
 
+  async getMessage(id: string): Promise<MailMessage> {
+    const res = await fetch(`${this.baseUrl}/api/v1/message/${encodeURIComponent(id)}`)
+    if (!res.ok) throw new Error(`mailpit message HTTP ${res.status}`)
+    const data = (await res.json()) as { ID?: string; From?: { Address?: string }; To?: { Address?: string }[]; Subject?: string; Date?: string; Text?: string }
+    return {
+      id: data.ID ?? id,
+      from: data.From?.Address ?? '',
+      to: (data.To ?? []).map((recipient) => recipient.Address ?? '').filter(Boolean),
+      subject: data.Subject ?? '',
+      date: data.Date ?? '',
+      text: data.Text ?? '',
+    }
+  }
+
   /** 轮询等待该地址的验证码；超时抛错并带三态说明 */
   async waitForCode(address: string, opts: WaitForCodeOptions = {}): Promise<string> {
     const timeoutMs = opts.timeoutMs ?? 120_000

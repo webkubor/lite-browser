@@ -75,12 +75,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/webkubor/device-passport.git"
+    "url": "git+https://github.com/webkubor/lite-browser.git"
   },
   "bugs": {
-    "url": "https://github.com/webkubor/device-passport/issues"
+    "url": "https://github.com/webkubor/lite-browser/issues"
   },
-  "homepage": "https://github.com/webkubor/device-passport#readme",
+  "homepage": "https://github.com/webkubor/lite-browser/tree/main/packages/device-passport#readme",
   "dependencies": {
     "header-generator": "^2.1.88"
   },

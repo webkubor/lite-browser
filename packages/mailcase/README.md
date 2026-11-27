@@ -1,5 +1,7 @@
 # mailcase
 
+> This module is maintained inside the `lite-browser` monorepo at `packages/mailcase`.
+
 自动化测试用的「测试收件箱」：给每个测试用例分配一个可预测的收件地址，通过 API 读取验证码 / 激活链接。
 
 ## 定位与边界
@@ -43,8 +45,8 @@ bun run cli imap {{EMAIL_39y6ubgr}}              # 阻塞等到验证码并打�
 
 ## 路线
 
-- **v0.2 批量接入**：与 GHAM 账户池对接，按账户批量收码（凭据走托管，不进代码）。
-- **v0.3 Mailosaur / MailSlurp 驱动**：覆盖第三方真实站点的注册流测试。
+- **应用集成**：由 `lite-browser` 账号档案引用邮箱配置，通过 Mailpit 或 IMAP provider 在用户自有服务的测试流程中收取验证码。
+- **后续 provider**：只按获授权的测试系统接入；邮箱凭据经安全引用管理，不进代码、命令参数或普通日志。
 
 ## 开发
 

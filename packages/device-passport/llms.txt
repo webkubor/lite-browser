@@ -2,7 +2,7 @@
 
 > Digital device passports for scrapers, bots and automation. 100% consistent, stateful browser personas with sticky hardware, correlated Client-Hints, and geo-aligned locales.
 
-- GitHub: https://github.com/webkubor/device-passport
+- GitHub: https://github.com/webkubor/lite-browser/tree/main/packages/device-passport
 - Package: device-passport
 - License: MIT
 

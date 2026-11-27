@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LITE_BROWSER_HOME: /data
+      LITE_BROWSER_HOST: 0.0.0.0
+      MAILCASE_MAILPIT_URL: http://mailpit:8025
+      LITE_BROWSER_SMTP_HOST: mailpit
+      LITE_BROWSER_SMTP_PORT: 1025
+    ports:
+      - "127.0.0.1:${LITE_BROWSER_PORT:-8787}:8787"
+    volumes:
+      - ./data:/data
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 5000
+    volumes:
+      - ./mailpit-data:/data
+

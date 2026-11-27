@@ -3,6 +3,17 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webkubor/lite-browser.git",
+    "directory": "packages/mailcase"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./providers/imap": "./src/providers/imap.ts",
+    "./providers/mailpit": "./src/providers/mailpit.ts",
+    "./extract": "./src/extract.ts"
+  },
   "scripts": {
     "test": "bun test",
     "cli": "bun src/cli.ts"

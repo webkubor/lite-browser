@@ -6,8 +6,8 @@ Thank you for your interest in contributing to `device-passport`!
 
 1. Clone repository:
    ```bash
-   git clone https://github.com/webkubor/device-passport.git
-   cd device-passport
+   git clone https://github.com/webkubor/lite-browser.git
+   cd lite-browser
    ```
 2. Install dependencies:
    ```bash
@@ -15,11 +15,11 @@ Thank you for your interest in contributing to `device-passport`!
    ```
 3. Run tests:
    ```bash
-   bun test
+   bun test packages/device-passport/tests
    ```
 4. Build library:
    ```bash
-   bun run build
+   bun run --cwd packages/device-passport build
    ```
 
 ## Pull Request Guidelines

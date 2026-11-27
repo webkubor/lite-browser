@@ -4,6 +4,8 @@
 
 <h1 align="center">🛂 device-passport</h1>
 
+<p align="center"><em>Maintained as a workspace package in <a href="https://github.com/webkubor/lite-browser">lite-browser</a>.</em></p>
+
 <p align="center">
   <strong>The First-Principles Digital Device Passport for Modern Web Scraping, Account Fleets & Anti-Detection Automation.</strong>
 </p>
@@ -557,7 +559,7 @@ If you use `device-passport` in your academic research, empirical benchmarks, or
   author = {webkubor and Open Source Contributors},
   title = {device-passport: Stateful Digital Device Passports for Modern Anti-Detection and Web Automation},
   year = {2026},
-  url = {https://github.com/webkubor/device-passport},
+  url = {https://github.com/webkubor/lite-browser/tree/main/packages/device-passport},
   version = {1.0.0}
 }
 ```

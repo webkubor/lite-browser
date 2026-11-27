@@ -1,5 +1,7 @@
 # RFC 002: lite-browser 服务器指纹浏览器形态重构
 
+> **状态：已被 RFC 003 取代。** 本文的 Chromium 单进程池与 `device-passport` JS/CDP 注入方案属于旧方向，不作为后续产品实现依据。新方向见 [RFC 003](0003-agent-native-fingerprint-browser.md)。
+
 ## 1. 背景与动机
 
 `lite-browser` 当前是一个**本机工具**：浏览器探测写死 macOS `/Applications`，启动参数面向「真人坐在 Mac 前」设计，核心价值是登录态复用（`--reuse`）、cookie 解密、SOP 自进化、人工接管。
