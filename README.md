@@ -30,7 +30,7 @@ docker compose up -d --build
 
 ## 真实邮箱账号
 
-首批支持接入已有的 163 邮箱。应用会在 SQLite 保存地址、账号标签和密钥环境变量引用；授权码不写入数据库。服务进程通过 `MAILCASE_IMAP_PASSWORD` 读取 163 邮箱授权码，MCP 提供 `email_account_add`、`email_account_list`、`email_account_messages` 和 `email_account_send`。Outlook OAuth2 接入排在 163 收发闭环之后。
+首批支持接入已有的 163 邮箱。应用会在 SQLite 保存地址、账号标签和密钥环境变量引用；授权码不写入数据库。服务进程通过 `MAILCASE_IMAP_PASSWORD` 读取 163 邮箱授权码，MCP 提供 `email_account_add`、`email_account_list`、`email_account_messages` 和 `email_account_send`。Outlook.com 使用 Microsoft OAuth 授权，步骤见 [Outlook 接入与自发自收](docs/outlook-mail.md)。
 
 本机启动时可通过 Kyvault 注入授权码：
 
@@ -43,7 +43,7 @@ Docker 部署时把 `MAILCASE_IMAP_PASSWORD` 配置到仅服务进程可读的�
 服务提供 MCP Streamable HTTP 入口：`https://你的域名/mcp`（本机直连为 `http://127.0.0.1:8787/mcp`）。可用工具包括：
 
 - 本地测试邮箱：`mailbox_create`、`mailbox_list`、`mailbox_messages`、`mailbox_send`
-- 真实邮箱：`email_account_add`、`email_account_list`、`email_account_messages`、`email_account_send`（首批支持 163）
+- 真实邮箱：`email_account_add`、`email_account_list`、`email_account_messages`、`email_account_send`（163、Outlook.com）
 - 浏览器：`profile_create`、`profile_list`、`browser_start`、`browser_navigate`、`browser_snapshot`、`browser_click`、`browser_fill`、`browser_close`
 - 代理：`proxy_add`、`proxy_list`
 

@@ -32,6 +32,8 @@ impl BrowserWorker {
     async fn launch(&self) -> std::io::Result<WorkerIo> {
         let mut child = Command::new("node")
             .arg(&self.script)
+            .env_remove("OUTLOOK_CACHE_KEY")
+            .env_remove("MAILCASE_IMAP_PASSWORD")
             .env("LITE_BROWSER_HOME", &self.data_dir)
             .env("LITE_BROWSER_NODE_MODULES", &self.node_modules)
             .stdin(std::process::Stdio::piped())

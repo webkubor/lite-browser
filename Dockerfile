@@ -20,7 +20,7 @@ COPY package.json bun.lock ./
 COPY packages ./packages
 RUN bun install --production
 COPY --from=rust-build /app/target/release/lite-browser /usr/local/bin/lite-browser
-COPY src/browser-worker.mjs ./src/browser-worker.mjs
+COPY src/browser-worker.mjs src/mail-worker.ts src/outlook-worker.mjs ./src/
 ENV LITE_BROWSER_HOST=0.0.0.0 LITE_BROWSER_PORT=8787 LITE_BROWSER_HOME=/data \
     MAILCASE_MAILPIT_URL=http://mailpit:8025 LITE_BROWSER_SMTP_HOST=mailpit LITE_BROWSER_SMTP_PORT=1025
 EXPOSE 8787
