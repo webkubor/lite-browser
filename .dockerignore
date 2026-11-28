@@ -1,0 +1,9 @@
+.git
+.claude
+target
+node_modules
+data
+mailpit-data
+.env
+bin
+dist

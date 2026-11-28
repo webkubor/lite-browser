@@ -1,0 +1,21 @@
+[package]
+name = "lite-browser"
+version = "2.0.0"
+edition = "2024"
+description = "Self-hosted Agent browser and local mailbox application"
+license = "MIT"
+
+[[bin]]
+name = "lite-browser"
+path = "rust/main.rs"
+
+[dependencies]
+axum = "0.8"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.38", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "macros", "process", "rt-multi-thread", "signal", "io-util", "sync", "net"] }
+uuid = { version = "1", features = ["v4", "serde"] }

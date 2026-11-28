@@ -1,0 +1,99 @@
+{
+  "name": "device-passport",
+  "version": "1.2.0",
+  "description": "Digital device passports for scrapers, bots and automation. 100% consistent, stateful browser personas with sticky hardware, correlated Client-Hints, and geo-aligned locales.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./geo": {
+      "types": "./dist/geo/index.d.ts",
+      "import": "./dist/geo/index.mjs",
+      "require": "./dist/geo/index.cjs"
+    },
+    "./storage": {
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.mjs",
+      "require": "./dist/storage/index.cjs"
+    },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.mjs",
+      "require": "./dist/adapters/index.cjs"
+    },
+    "./ego": {
+      "types": "./dist/ego/index.d.ts",
+      "import": "./dist/ego/index.mjs",
+      "require": "./dist/ego/index.cjs"
+    },
+    "./evaluator": {
+      "types": "./dist/evaluator/index.d.ts",
+      "import": "./dist/evaluator/index.mjs",
+      "require": "./dist/evaluator/index.cjs"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.mjs",
+      "require": "./dist/types/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "assets"
+  ],
+  "scripts": {
+    "build": "unbuild",
+    "test": "bun test tests/",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build && node scripts/prepublish-gate.mjs && node scripts/readme-gate.mjs && node scripts/version-sync-gate.mjs"
+  },
+  "keywords": [
+    "user-agent",
+    "client-hints",
+    "fingerprint",
+    "scraper",
+    "crawler",
+    "automation",
+    "playwright",
+    "puppeteer",
+    "anti-bot",
+    "stealth",
+    "browser-fingerprint",
+    "persona",
+    "device-fingerprint"
+  ],
+  "author": "webkubor",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webkubor/lite-browser.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webkubor/lite-browser/issues"
+  },
+  "homepage": "https://github.com/webkubor/lite-browser/tree/main/packages/device-passport#readme",
+  "dependencies": {
+    "header-generator": "^2.1.88"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@typescript/typescript6": "^6.0.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "unbuild": "^3.6.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

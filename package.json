@@ -1,15 +1,26 @@
 {
   "name": "lite-browser",
-  "version": "1.5.0",
-  "description": "极致轻量、零常驻、毫秒级响应的自研浏览器操控工具，专为 AI Agent 与自动化设计",
+  "version": "2.0.0",
+  "description": "Self-hosted Agent browser, local mailbox, and profile management application",
   "type": "module",
-  "bin": {
-    "lite-browser": "./bin/lite-browser"
+  "engines": {
+    "node": ">=22.15"
   },
+  "workspaces": [
+    "packages/device-passport",
+    "packages/mailcase"
+  ],
   "scripts": {
-    "dev": "bun run src/cli.ts",
-    "build": "bun build src/cli.ts --compile --outfile bin/lite-browser",
+    "dev": "cargo run",
+    "legacy": "bun run src/cli.ts",
+    "build": "cargo build --release && bun run --cwd packages/device-passport build",
     "test": "bun test"
+  },
+  "dependencies": {
+    "camoufox": "0.5.9",
+    "device-passport": "workspace:*",
+    "mailcase": "workspace:*",
+    "playwright-core": "1.62.0"
   },
   "keywords": [
     "browser-automation",
