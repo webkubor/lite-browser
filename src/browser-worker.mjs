@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createInterface } from 'node:readline';
 
+// Reserve stdout for the Rust worker protocol, including during browser installation.
+const writeResponse = process.stdout.write.bind(process.stdout);
+process.stdout.write = process.stderr.write.bind(process.stderr);
+
 const camoufoxPath = join(process.env.LITE_BROWSER_NODE_MODULES, 'camoufox', 'dist', 'index.js');
 const { Camoufox, getRandomPreset } = await import(pathToFileURL(camoufoxPath).href);
 
@@ -74,9 +78,9 @@ for await (const line of createInterface({ input: process.stdin })) {
     try {
       request = JSON.parse(line);
       const result = await invoke(request.command, request.args || {});
-      process.stdout.write(`${JSON.stringify({ id: request.id, result })}\n`);
+      writeResponse(`${JSON.stringify({ id: request.id, result })}\n`);
     } catch (error) {
-      process.stdout.write(`${JSON.stringify({ id: request?.id, error: error.message })}\n`);
+      writeResponse(`${JSON.stringify({ id: request?.id, error: error.message })}\n`);
     }
   });
 }
