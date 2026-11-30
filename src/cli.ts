@@ -16,6 +16,10 @@ import { SessionRegistry } from './registry.js';
 import { buildSessionStatus } from './status.js';
 import { executeSteps, needsBrowser, runExecStep } from './runner.js';
 import { discoverAssets } from './discover.js';
+import { parseFingerprintFlags } from './fingerprint.js';
+import { CHROME_USER_DATA_DIR, findProfileByAccount, listChromeProfiles, maskEmail } from './profiles.js';
+import { claimProfile, listClaims, releaseProfile, returnProfile, takeoverProfile } from './claims.js';
+import { egoOpen, egoSnapshot, egoEval, resolveEgoTarget } from './engines/ego.js';
 import { AutoPilot } from './auto.js';
 import {
   EXIT_AWAITING_HUMAN,
@@ -152,6 +156,10 @@ async function main() {
   let explicitPort: number | undefined;
   let explicitUserDataDir: string | undefined;
   let explicitProfileDirectory: string | undefined;
+  let explicitAccount: string | undefined;
+  let explicitEngine: string | undefined;
+  let explicitSpace: string | undefined;
+  let explicitPage: string | undefined;
   let reuse = false;
 
   const args: string[] = [];
@@ -164,6 +172,14 @@ async function main() {
       explicitUserDataDir = rawArgs[++i];
     } else if (rawArgs[i] === '--profile-directory' && rawArgs[i + 1]) {
       explicitProfileDirectory = rawArgs[++i];
+    } else if (rawArgs[i] === '--account' && rawArgs[i + 1]) {
+      explicitAccount = rawArgs[++i];
+    } else if (rawArgs[i] === '--engine' && rawArgs[i + 1]) {
+      explicitEngine = rawArgs[++i];
+    } else if (rawArgs[i] === '--space' && rawArgs[i + 1]) {
+      explicitSpace = rawArgs[++i];
+    } else if (rawArgs[i] === '--page' && rawArgs[i + 1]) {
+      explicitPage = rawArgs[++i];
     } else if (rawArgs[i] === '--reuse') {
       reuse = true;
     } else {
@@ -190,7 +206,75 @@ async function main() {
   };
 
   try {
+    // ego-browser 引擎：open / snapshot / eval 走 ego，其余命令仍走 CDP 引擎。
+    if (explicitEngine === 'ego' && (command === 'open' || command === 'snapshot' || command === 'eval')) {
+      const agentId = SessionRegistry.detectCurrentAgent(explicitAgent);
+      const target = resolveEgoTarget(explicitSpace, explicitPage);
+      if (command === 'open') {
+        const url = args[1];
+        if (!url) throw new Error('请提供 URL：lite-browser open <url> --engine ego');
+        process.stdout.write(egoOpen(agentId, target, url) + '\n');
+      } else if (command === 'snapshot') {
+        process.stdout.write(egoSnapshot(agentId, target) + '\n');
+      } else {
+        const code = args[1];
+        if (!code) throw new Error('请提供要在页面执行的 JS：lite-browser eval "<code>" --engine ego');
+        process.stdout.write(egoEval(agentId, target, code) + '\n');
+      }
+      return;
+    }
+
     switch (command) {
+      case 'claim':
+      case 'release':
+      case 'takeover':
+      case 'return': {
+        // 认领键：--account 解析成 chrome:<目录>，否则取第二个参数（如 chrome:Profile 5 / profile:work）。
+        const key = explicitAccount ? `chrome:${findProfileByAccount(explicitAccount).dir}` : args[1];
+        if (!key) {
+          console.error(`❌ 请指定认领键或 --account。例如: lite-browser ${command} --account vex`);
+          process.exit(2);
+        }
+        const agent = SessionRegistry.detectCurrentAgent(explicitAgent);
+        if (command === 'claim') {
+          const c = claimProfile(key, agent, explicitAccount);
+          console.log(`✅ 已认领 ${key} → agent「${c.owner}」（controller=${c.controller}）`);
+        } else if (command === 'release') {
+          const ok = releaseProfile(key, agent, args.includes('--force'));
+          console.log(ok ? `✅ 已释放 ${key}` : `ℹ️ ${key} 当前没有认领`);
+        } else if (command === 'takeover') {
+          const c = takeoverProfile(key);
+          console.log(`🙋 你已接管 ${key}（agent「${c.owner}」暂停操作）。交还请执行: lite-browser return ${key}`);
+        } else {
+          const c = returnProfile(key);
+          console.log(`✅ 已交还 ${key} 给 agent「${c.owner}」`);
+        }
+        break;
+      }
+      case 'claims': {
+        const list = listClaims();
+        if (list.length === 0) {
+          console.log('当前没有任何认领。');
+          break;
+        }
+        console.log('认领键                 持有者          controller  心跳时间');
+        for (const c of list) {
+          console.log(`  ${c.key.padEnd(20)} ${c.owner.padEnd(15)} ${c.controller.padEnd(11)} ${c.heartbeatAt}${c.stale ? '  (已过期，可抢占)' : ''}`);
+        }
+        break;
+      }
+      case 'profiles': {
+        const list = listChromeProfiles();
+        if (list.length === 0) {
+          console.log(`未找到 Chrome 的 profile（${CHROME_USER_DATA_DIR}）`);
+          break;
+        }
+        console.log('Chrome profile → 账号身份（用 --account <邮箱|名字> 选择）');
+        for (const p of list) {
+          console.log(`  ${p.dir.padEnd(10)} ${(p.displayName || '-').padEnd(14)} ${(p.gaiaName || '-').padEnd(14)} ${maskEmail(p.email) || '未登录'}`);
+        }
+        break;
+      }
       /**
        * exec —— 让自研脚本的调用进入轨迹。
        *
@@ -417,6 +501,13 @@ async function main() {
 
       case 'open': {
         const url = args[1];
+        // --account 把账号身份解析成 Chrome 的 profile 目录，后面的接管逻辑照常走。
+        if (explicitAccount) {
+          const hit = findProfileByAccount(explicitAccount);
+          explicitUserDataDir = CHROME_USER_DATA_DIR;
+          explicitProfileDirectory = hit.dir;
+          console.log(`👤 账号 ${explicitAccount} → ${hit.dir}（${hit.displayName || hit.gaiaName} / ${maskEmail(hit.email)}）`);
+        }
         if (!url) {
           console.error('❌ 请提供目标 URL。例如: lite-browser open https://github.com');
           process.exit(1);
@@ -438,10 +529,24 @@ async function main() {
           ? '临时'
           : (profile ?? adoptedLabel ?? (agent !== 'default' ? `agent-${agent}` : 'default'));
 
+        const fingerprint = parseFingerprintFlags(args);
         console.log(`🌐 正在打开 ${url} (模式: ${headless ? '无头' : '有头'}, Profile: ${effectiveProfile}, Agent: ${agent}${reuse ? ', 智能复用: 是' : ''})...`);
+        if (fingerprint) {
+          const parts = [
+            fingerprint.seed !== undefined ? `seed=${fingerprint.seed}` : '',
+            fingerprint.timezone ? `tz=${fingerprint.timezone}` : '',
+            fingerprint.locale ? `locale=${fingerprint.locale}` : '',
+            fingerprint.width ? `viewport=${fingerprint.width}x${fingerprint.height}@${fingerprint.deviceScaleFactor ?? 1}x` : '',
+            fingerprint.hardwareConcurrency ? `cores=${fingerprint.hardwareConcurrency}` : '',
+            fingerprint.deviceMemory ? `memory=${fingerprint.deviceMemory}GB` : '',
+          ].filter(Boolean);
+          console.log(`🎭 指纹: ${parts.join(' ')}`);
+        }
         const browser = await BrowserActions.launchOrConnect({
           url,
           headless,
+          fingerprint,
+          claimKey: explicitAccount ? `chrome:${findProfileByAccount(explicitAccount).dir}` : undefined,
           profile,
           profileDirectory: explicitProfileDirectory,
           userDataDir: explicitUserDataDir,
