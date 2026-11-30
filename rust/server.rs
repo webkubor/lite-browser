@@ -430,17 +430,32 @@ async fn email_account_create(
     Json(input): Json<EmailAccountInput>,
 ) -> ApiResult<Json<Value>> {
     authorize(&headers, &state)?;
-    Ok(Json(register_163_account(&state, input).await?))
+    Ok(Json(register_email_account(&state, input).await?))
 }
 
-async fn register_163_account(state: &AppState, input: EmailAccountInput) -> ApiResult<Value> {
+async fn register_email_account(state: &AppState, input: EmailAccountInput) -> ApiResult<Value> {
     let address = input.address.trim().to_lowercase();
+    if address.ends_with("@outlook.com") {
+        crate::email::outlook(
+            &state.config.mail_worker,
+            &state.config.data_dir,
+            json!({"op":"messages","address":address}),
+        )
+        .await
+        .map_err(bad)?;
+        let label = input.label.unwrap_or_else(|| "Agent Outlook".into());
+        let db = state.db.lock().map_err(internal)?;
+        let id: String = db.query_row(
+            "INSERT INTO email_accounts(id,address,label,provider,secret_ref) VALUES(?,?,?,'outlook','oauth:msal') ON CONFLICT(address) DO UPDATE SET label=excluded.label RETURNING id",
+            params![Uuid::new_v4().to_string(),address,label], |r| r.get(0)).map_err(internal)?;
+        return Ok(json!({"id":id,"address":address,"label":label,"provider":"outlook"}));
+    }
     if address.len() > 254
         || address
             .rsplit_once('@')
             .is_none_or(|(_, domain)| domain != "163.com")
     {
-        return Err(bad("This first integration accepts an @163.com address."));
+        return Err(bad("Supported mailbox domains: 163.com and outlook.com."));
     }
     let label = input.label.unwrap_or_else(|| "163 mailbox".into());
     let label = label.trim();
@@ -488,6 +503,15 @@ async fn email_account_messages(
 
 async fn read_email_account(state: &AppState, id: &str) -> ApiResult<Value> {
     let account = find_email_account(state, id)?;
+    if account.provider == "outlook" {
+        return crate::email::outlook(
+            &state.config.mail_worker,
+            &state.config.data_dir,
+            json!({"op":"messages","address":account.address}),
+        )
+        .await
+        .map_err(internal);
+    }
     if account.provider != "163" {
         return Err(bad("This mailbox provider is not enabled yet."));
     }
@@ -515,6 +539,9 @@ async fn send_from_email_account(
         return Err(bad("Email exceeds the supported size limit."));
     }
     let account = find_email_account(state, id)?;
+    if account.provider == "outlook" {
+        return crate::email::outlook(&state.config.mail_worker,&state.config.data_dir,json!({"op":"send","address":account.address,"to":input.to,"subject":input.subject,"text":input.text})).await.map_err(internal);
+    }
     if account.provider != "163" {
         return Err(bad("This mailbox provider is not enabled yet."));
     }
@@ -541,10 +568,10 @@ const TOOLS: &str = r#"[
  {"name":"mailbox_list","description":"List registered local test inboxes.","inputSchema":{"type":"object","properties":{}}},
  {"name":"mailbox_messages","description":"Read messages received by a registered local inbox.","inputSchema":{"type":"object","properties":{"mailbox_id":{"type":"string"}},"required":["mailbox_id"]}},
  {"name":"mailbox_send","description":"Send a test message through the local SMTP capture service to a registered inbox.","inputSchema":{"type":"object","properties":{"mailbox_id":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["mailbox_id","subject","text"]}},
- {"name":"email_account_add","description":"Connect and verify an existing 163.com mailbox. The app stores account metadata and an environment variable reference, never the password.","inputSchema":{"type":"object","properties":{"address":{"type":"string"},"label":{"type":"string"}},"required":["address"]}},
+ {"name":"email_account_add","description":"Connect an existing 163.com or OAuth-authorized Outlook.com mailbox. The app stores account metadata and an environment variable reference, never the password.","inputSchema":{"type":"object","properties":{"address":{"type":"string"},"label":{"type":"string"}},"required":["address"]}},
  {"name":"email_account_list","description":"List connected real email accounts.","inputSchema":{"type":"object","properties":{}}},
- {"name":"email_account_messages","description":"Read recent messages from a connected 163.com mailbox over IMAP.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"}},"required":["account_id"]}},
- {"name":"email_account_send","description":"Send a message from a connected 163.com mailbox over authenticated SMTP.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"},"to":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["account_id","to","subject","text"]}}
+ {"name":"email_account_messages","description":"Read recent messages from a connected mailbox.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"}},"required":["account_id"]}},
+ {"name":"email_account_send","description":"Send a message from a connected mailbox.","inputSchema":{"type":"object","properties":{"account_id":{"type":"string"},"to":{"type":"string"},"subject":{"type":"string"},"text":{"type":"string"}},"required":["account_id","to","subject","text"]}}
 ]"#;
 
 async fn mcp(
@@ -717,7 +744,7 @@ async fn mcp_call(state: &AppState, name: &str, args: &Value) -> ApiResult<Value
             Ok(result.0)
         }
         "email_account_add" => {
-            register_163_account(
+            register_email_account(
                 state,
                 EmailAccountInput {
                     address: args["address"].as_str().unwrap_or("").into(),
