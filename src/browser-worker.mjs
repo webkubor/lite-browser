@@ -43,8 +43,8 @@ async function invoke(command, args) {
     //   不传 os：让 Camoufox 按宿主推断并修正 WebGL 声称，避免「身份 OS ≠ 宿主」触发 Canvas 噪声。
     //
     //   2026-12-05 本机实测（macOS / M3 Pro）：有头 + 宿主 OS 之后 Camoufox **仍**给 Canvas 加噪声，
-    //   因为 fpgen 对 macOS 只记录了一条 GPU「Apple M1, or similar」，M3 Pro 不在表里 →
-    //   planRendering 退回 [true, null]。这是 Camoufox 库的限制，不是这里的 bug：
+    //   因为 fpgen 对 macOS 只记录了 5 条 GPU（Apple M1 / 两条老 ATI Radeon / 两条 Intel HD），
+    //   M3 Pro 不在表里 → planRendering 退回 [true, null]。这是 Camoufox 库的限制，不是这里的 bug：
     //   **macOS 只适合开发；要指纹自洽的生产部署必须在 Linux**（fpgen 15 条 Linux GPU 记录 + Xvfb）。
     //   另：同次实测有头模式对 GitHub /signup 仍被拦，说明「无头」不是该站拦截的主因。
     const context = await Camoufox({ persistent_context: true, user_data_dir: join(dataHome, 'browser-profiles', profile.id), headless: profile.headless !== false, ...(proxy ? { proxy } : {}), ...(profile.locale ? { locale: profile.locale } : {}), fingerprint_preset: profile.identity });

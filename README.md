@@ -21,7 +21,7 @@ docker compose up -d --build
 | 平台 | Rust 服务 / MCP / 邮箱 | 浏览器档案 | 指纹自洽（Canvas/WebGL 读回无噪声） |
 |---|---|---|---|
 | Linux（Docker / 原生） | ✅ CI 构建验证 | ✅ Camoufox 提供 Linux 内核 | ✅ fpgen 有 15 条 Linux GPU 记录；可用 `headless: "virtual"` 在 Xvfb 上跑真窗口 |
-| macOS | ✅ CI 构建验证 + 本机实测跑通 | ✅ 本机实测（2026-12-05） | ⚠️ **本机无解**：fpgen 对 macOS 只记录「Apple M1, or similar」，M3 Pro 等不在表里，Camoufox 必然加 Canvas/WebGL 噪声。macOS 只适合开发 |
+| macOS | ✅ CI 构建验证 + 本机实测跑通 | ✅ 本机实测（2026-12-05） | ⚠️ **本机无解**：fpgen 对 macOS 只记录了 M1 / 几款老 Intel-Radeon 等 5 条 GPU，**M3 Pro 不在表里**，Camoufox 必然加 Canvas/WebGL 噪声。macOS 只适合开发 |
 | Windows | ✅ CI 构建验证 | ⚠️ 内核可下载但未做真机启动验收 | ⚠️ 未实测（同 fpgen GPU 记录问题需按机器核对） |
 
 > 「CI 验证」只表示能编译、能打包，**不表示浏览器真机启动过**。真正的浏览器实机验收目前只有 macOS ARM64 一项（见 [RFC 003](docs/rfcs/0003-agent-native-fingerprint-browser.md)）。

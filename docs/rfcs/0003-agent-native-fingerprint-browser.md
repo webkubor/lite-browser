@@ -48,7 +48,8 @@ Rust 自托管主服务和 163 邮箱闭环已实现并在本机实测。Outlook
 2. 🔴 **未解决且在 macOS 上无解：Canvas/WebGL 读回噪声**。
    本机实测：即使有头 + 身份 OS = 宿主（M3 Pro），Camoufox 仍报 LeakWarning 并加噪声。
    直接调 `planRendering('macos', undefined, namedGpu=false, ...)` 返回 `[true, null]` —— 原因是 fpgen
-   对 macOS 只记录了一条 GPU（`Apple, Apple M1, or similar`），M3 Pro 不在表里。
+   对 macOS 只记录了 5 条 GPU（Apple M1、两条老 ATI Radeon、两条 Intel HD）；**M3 Pro 不在表里**，
+   `planRendering('macos', undefined, namedGpu=false)` 仍返回 `[true, null]`。
    这是 Camoufox 库的限制，不是本仓的 bug。**结论：macOS 只适合开发；
    要指纹自洽的生产部署必须在 Linux**（fpgen 有 15 条 Linux GPU 记录，且 Xvfb 支持 `headless: 'virtual'` 真窗口）。
    在 Linux 上验证 `canvas_noise` 是否自动关闭，是下一步的验收项。
