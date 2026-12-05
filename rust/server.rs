@@ -92,8 +92,8 @@ async fn state_view(State(state): State<AppState>, headers: HeaderMap) -> ApiRes
     let proxies = db.prepare("SELECT id, name, server, username_env AS usernameEnv, password_env AS passwordEnv FROM proxies ORDER BY name")
         .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"server":r.get::<_,String>(2)?,"usernameEnv":r.get::<_,Option<String>>(3)?,"passwordEnv":r.get::<_,Option<String>>(4)?})))
         .map_err(internal)?.collect::<Result<Vec<_>,_>>().map_err(internal)?;
-    let profiles = db.prepare("SELECT p.id, p.name, p.os, p.locale, x.name FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id ORDER BY p.created_at DESC")
-        .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"proxy":r.get::<_,Option<String>>(4)?})))
+    let profiles = db.prepare("SELECT p.id, p.name, p.os, p.locale, x.name, p.headless FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id ORDER BY p.created_at DESC")
+        .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"proxy":r.get::<_,Option<String>>(4)?,"headless":r.get::<_,i64>(5)? != 0})))
         .map_err(internal)?.collect::<Result<Vec<_>,_>>().map_err(internal)?;
     let mailboxes = db.prepare("SELECT id, address, label, created_at FROM mailboxes ORDER BY created_at DESC")
         .map_err(internal)?.query_map([], |r| Ok(json!({"id":r.get::<_,String>(0)?,"address":r.get::<_,String>(1)?,"label":r.get::<_,String>(2)?,"createdAt":r.get::<_,String>(3)?})))
@@ -175,6 +175,10 @@ struct ProfileInput {
     os: Option<String>,
     locale: Option<String>,
     proxy_id: Option<String>,
+    /// 无头模式。缺省 true 保持旧行为；false 会在宿主上弹出真实窗口
+    /// （macOS/Windows 直接可用，Linux 需配合 Xvfb）。无头残留痕迹是
+    /// 重反爬站点识别自动化的特征之一，需要时按档案关闭。
+    headless: Option<bool>,
 }
 async fn profile_create(
     State(state): State<AppState>,
@@ -193,27 +197,35 @@ async fn profile_create(
             "Profile name must contain 1–64 letters, numbers, dots, underscores or hyphens.",
         ));
     }
-    let identity = state
+    let headless = input.headless.unwrap_or(true);
+    let generated = state
         .worker
         .call("identity_generate", json!({"os":input.os}))
         .await
         .map_err(internal)?;
+    // worker 返回 {identity, os}：未指定 os 时它用宿主 OS，这里回填保证档案记录与实际一致。
+    let identity = generated["identity"].clone();
+    if identity.is_null() {
+        return Err(internal("Browser worker returned no identity."));
+    }
+    let os = generated["os"].as_str().map(str::to_owned).or(input.os);
     let id = Uuid::new_v4().to_string();
     let db = state.db.lock().map_err(internal)?;
     db.execute(
-        "INSERT INTO profiles(id,name,os,locale,proxy_id,identity_json) VALUES(?,?,?,?,?,?)",
+        "INSERT INTO profiles(id,name,os,locale,proxy_id,identity_json,headless) VALUES(?,?,?,?,?,?,?)",
         params![
             id,
             input.name,
-            input.os,
+            os,
             input.locale,
             input.proxy_id,
-            identity.to_string()
+            identity.to_string(),
+            headless
         ],
     )
     .map_err(internal)?;
     Ok(Json(
-        json!({"id":id,"name":input.name,"os":input.os,"locale":input.locale,"proxyId":input.proxy_id}),
+        json!({"id":id,"name":input.name,"os":os,"locale":input.locale,"proxyId":input.proxy_id,"headless":headless}),
     ))
 }
 
@@ -243,9 +255,9 @@ async fn browser_action(
 
 fn profile_config(state: &AppState, id: &str) -> ApiResult<Value> {
     let db = state.db.lock().map_err(internal)?;
-    db.query_row("SELECT p.id,p.name,p.os,p.locale,p.identity_json,x.name,x.server,x.username_env,x.password_env FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id WHERE p.id=? OR p.name=?", params![id,id], |r| {
+    db.query_row("SELECT p.id,p.name,p.os,p.locale,p.identity_json,x.name,x.server,x.username_env,x.password_env,p.headless FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id WHERE p.id=? OR p.name=?", params![id,id], |r| {
         let identity: String = r.get(4)?;
-        Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"identity":serde_json::from_str::<Value>(&identity).unwrap_or(Value::Null),"proxy":r.get::<_,Option<String>>(5)?.map(|name| json!({"name":name,"server":r.get::<_,Option<String>>(6).unwrap_or(None),"usernameEnv":r.get::<_,Option<String>>(7).unwrap_or(None),"passwordEnv":r.get::<_,Option<String>>(8).unwrap_or(None)}))}))
+        Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"identity":serde_json::from_str::<Value>(&identity).unwrap_or(Value::Null),"proxy":r.get::<_,Option<String>>(5)?.map(|name| json!({"name":name,"server":r.get::<_,Option<String>>(6).unwrap_or(None),"usernameEnv":r.get::<_,Option<String>>(7).unwrap_or(None),"passwordEnv":r.get::<_,Option<String>>(8).unwrap_or(None)})),"headless":r.get::<_,i64>(9)? != 0}))
     }).map_err(|_| ApiError(StatusCode::NOT_FOUND,"Browser profile not found.".into()))
 }
 
@@ -553,7 +565,7 @@ async fn send_from_email_account(
 
 const TOOLS: &str = r#"[
  {"name":"profile_list","description":"List persistent browser profiles and their proxy bindings.","inputSchema":{"type":"object","properties":{}}},
- {"name":"profile_create","description":"Create a persistent browser profile and device identity, optionally pinned to a proxy.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"os":{"type":"string"},"locale":{"type":"string"},"proxy_id":{"type":"string"}},"required":["name"]}},
+ {"name":"profile_create","description":"Create a persistent browser profile and device identity, optionally pinned to a proxy. headless defaults to true; set false to open a real window on the host.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"os":{"type":"string"},"locale":{"type":"string"},"proxy_id":{"type":"string"},"headless":{"type":"boolean"}},"required":["name"]}},
  {"name":"proxy_list","description":"List proxy pool entries.","inputSchema":{"type":"object","properties":{}}},
  {"name":"proxy_add","description":"Add a proxy endpoint with optional credential environment variable references.","inputSchema":{"type":"object","properties":{"name":{"type":"string"},"server":{"type":"string"},"username_env":{"type":"string"},"password_env":{"type":"string"}},"required":["name","server"]}},
  {"name":"browser_start","description":"Start a persistent Camoufox profile on the server.","inputSchema":{"type":"object","properties":{"profile":{"type":"string"},"url":{"type":"string"}},"required":["profile"]}},
@@ -610,8 +622,8 @@ async fn mcp_call(state: &AppState, name: &str, args: &Value) -> ApiResult<Value
     match name {
         "profile_list" => {
             let db = state.db.lock().map_err(internal)?;
-            let mut q=db.prepare("SELECT p.id,p.name,p.os,p.locale,x.name FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id ORDER BY p.created_at DESC").map_err(internal)?;
-            let rows=q.query_map([],|r|Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"proxy":r.get::<_,Option<String>>(4)?}))).map_err(internal)?;
+            let mut q=db.prepare("SELECT p.id,p.name,p.os,p.locale,x.name,p.headless FROM profiles p LEFT JOIN proxies x ON x.id=p.proxy_id ORDER BY p.created_at DESC").map_err(internal)?;
+            let rows=q.query_map([],|r|Ok(json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"os":r.get::<_,Option<String>>(2)?,"locale":r.get::<_,Option<String>>(3)?,"proxy":r.get::<_,Option<String>>(4)?,"headless":r.get::<_,i64>(5)? != 0}))).map_err(internal)?;
             Ok(json!(
                 rows.collect::<Result<Vec<_>, _>>().map_err(internal)?
             ))
@@ -622,16 +634,23 @@ async fn mcp_call(state: &AppState, name: &str, args: &Value) -> ApiResult<Value
                 os: args["os"].as_str().map(str::to_owned),
                 locale: args["locale"].as_str().map(str::to_owned),
                 proxy_id: args["proxy_id"].as_str().map(str::to_owned),
+                headless: args["headless"].as_bool(),
             };
-            let identity = state
+            let headless = input.headless.unwrap_or(true);
+            let generated = state
                 .worker
                 .call("identity_generate", json!({"os":input.os}))
                 .await
                 .map_err(internal)?;
+            let identity = generated["identity"].clone();
+            if identity.is_null() {
+                return Err(internal("Browser worker returned no identity."));
+            }
+            let os = generated["os"].as_str().map(str::to_owned).or(input.os);
             let id = Uuid::new_v4().to_string();
             let db = state.db.lock().map_err(internal)?;
-            db.execute("INSERT INTO profiles(id,name,os,locale,proxy_id,identity_json) VALUES(?,?,?,?,?,?)",params![id,input.name,input.os,input.locale,input.proxy_id,identity.to_string()]).map_err(internal)?;
-            Ok(json!({"id":id,"name":input.name}))
+            db.execute("INSERT INTO profiles(id,name,os,locale,proxy_id,identity_json,headless) VALUES(?,?,?,?,?,?,?)",params![id,input.name,os,input.locale,input.proxy_id,identity.to_string(),headless]).map_err(internal)?;
+            Ok(json!({"id":id,"name":input.name,"os":os,"headless":headless}))
         }
         "proxy_list" => {
             let db = state.db.lock().map_err(internal)?;

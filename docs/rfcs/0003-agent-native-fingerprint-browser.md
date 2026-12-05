@@ -41,12 +41,21 @@ Rust 自托管主服务和 163 邮箱闭环已实现并在本机实测。Outlook
 
 **已知缺口（如需用于多账号注册，这是第一优先级）**：
 
-1. **`headless: true` 写死**（`src/browser-worker.mjs`）。无头模式残留痕迹是 GitHub `/signup` 拦截的可疑因素之一。
-   需要按档案配置 `headless`，或按 RFC 002 的兜底方案接 Xvfb。
-2. **Canvas/WebGL 读回默认加随机噪声**（Camoufox LeakWarning：`privacy.resistFingerprinting`）。原因是指纹声称的 OS/GPU 与本机不符。
-   这本身会让浏览器读作「加固过的 Firefox」—— 一个特征。应让 `profile.os` 与宿主一致，或显式传 `canvas_noise=False`。
+1. ✅ **已修（2026-12-05）**：`src/browser-worker.mjs` 的 `headless: true` 写死 → 改为按档案配置
+   （`profiles.headless` 列，旧库幂等 ALTER 补列，缺省 true 保持旧行为）；MCP `profile_create` 暴露 `headless` 布尔参数。
+   同时 `identity_generate` 缺省用**宿主** OS 并返回 `{identity, os}` 让 Rust 回填；`browser_start` 不再向 Camoufox 传 `os`。
+   新增 `test/fingerprint-profile.test.ts`（10 条契约），全套 260 pass / 0 fail。
+2. 🔴 **未解决且在 macOS 上无解：Canvas/WebGL 读回噪声**。
+   本机实测：即使有头 + 身份 OS = 宿主（M3 Pro），Camoufox 仍报 LeakWarning 并加噪声。
+   直接调 `planRendering('macos', undefined, namedGpu=false, ...)` 返回 `[true, null]` —— 原因是 fpgen
+   对 macOS 只记录了一条 GPU（`Apple, Apple M1, or similar`），M3 Pro 不在表里。
+   这是 Camoufox 库的限制，不是本仓的 bug。**结论：macOS 只适合开发；
+   要指纹自洽的生产部署必须在 Linux**（fpgen 有 15 条 Linux GPU 记录，且 Xvfb 支持 `headless: 'virtual'` 真窗口）。
+   在 Linux 上验证 `canvas_noise` 是否自动关闭，是下一步的验收项。
 3. **指纹预设不含时区/语言与出口 IP 的一致性校验**。GHAM 侧 `shared/device-identity.ts` + `device-passport` 已有 geo 一致性逻辑，
    两边应合并为一份，避免同一账号两套指纹。
+4. 🔴 **GitHub `/signup` 拦截与「无头」无关**。实测有头 + 宿主 OS 仍被拦（同一 IP 下 `/login` 正常），
+   所以出口 IP 信誉是主因；修 headless 能降低一个特征，但不能指望它解锁注册。
 
 ## 技术决策
 

@@ -9,15 +9,23 @@ process.stdout.write = process.stderr.write.bind(process.stderr);
 
 const camoufoxPath = join(process.env.LITE_BROWSER_NODE_MODULES, 'camoufox', 'dist', 'index.js');
 const { Camoufox, getRandomPreset } = await import(pathToFileURL(camoufoxPath).href);
+const { OS_NAME } = await import(pathToFileURL(join(process.env.LITE_BROWSER_NODE_MODULES, 'camoufox', 'dist', 'paths.js')).href);
 
 const sessions = new Map();
 const dataHome = process.env.LITE_BROWSER_HOME;
 
+/** Camoufox 内部用 win/mac/lin，预设与 launch 选项用 windows/macos/linux。 */
+const PRESET_OS = { win: 'windows', mac: 'macos', lin: 'linux' };
+
 async function invoke(command, args) {
   if (command === 'identity_generate') {
-    const identity = getRandomPreset(args.os || undefined);
+    // 🔴 缺省用**宿主**OS，不随机挑：Camoufox 只在「身份 OS == 宿主 OS」时才会把 WebGL
+    //   声称改成宿主真实探测到的 GPU，Canvas 读回才真实自洽；否则它只能给 Canvas 加随机噪声，
+    //   浏览器就读作「加固过的 Firefox」—— 正常用户不会用这种浏览器，本身就是特征。
+    const os = args.os || PRESET_OS[OS_NAME];
+    const identity = getRandomPreset(os || undefined);
     if (!identity) throw new Error('No Camoufox identity preset exists for this operating system.');
-    return identity;
+    return { identity, os };
   }
   if (command === 'browser_start') {
     const profile = args.profile;
@@ -30,7 +38,16 @@ async function invoke(command, args) {
     } : undefined;
     if (profile.proxy?.usernameEnv && !proxy.username) throw new Error(`Missing proxy credential variable ${profile.proxy.usernameEnv}.`);
     if (profile.proxy?.passwordEnv && !proxy.password) throw new Error(`Missing proxy credential variable ${profile.proxy.passwordEnv}.`);
-    const context = await Camoufox({ persistent_context: true, user_data_dir: join(dataHome, 'browser-profiles', profile.id), headless: true, ...(proxy ? { proxy } : {}), ...(profile.os ? { os: profile.os } : {}), ...(profile.locale ? { locale: profile.locale } : {}), fingerprint_preset: profile.identity });
+    // 🔴 headless 按档案配置，不再写死。无头残留痕迹是重反爬站点识别自动化的特征之一；
+    //   macOS/Windows 直接弹真实窗口，Linux 需配合 Xvfb（Camoufox 的 headless: 'virtual'）。
+    //   不传 os：让 Camoufox 按宿主推断并修正 WebGL 声称，避免「身份 OS ≠ 宿主」触发 Canvas 噪声。
+    //
+    //   2026-12-05 本机实测（macOS / M3 Pro）：有头 + 宿主 OS 之后 Camoufox **仍**给 Canvas 加噪声，
+    //   因为 fpgen 对 macOS 只记录了一条 GPU「Apple M1, or similar」，M3 Pro 不在表里 →
+    //   planRendering 退回 [true, null]。这是 Camoufox 库的限制，不是这里的 bug：
+    //   **macOS 只适合开发；要指纹自洽的生产部署必须在 Linux**（fpgen 15 条 Linux GPU 记录 + Xvfb）。
+    //   另：同次实测有头模式对 GitHub /signup 仍被拦，说明「无头」不是该站拦截的主因。
+    const context = await Camoufox({ persistent_context: true, user_data_dir: join(dataHome, 'browser-profiles', profile.id), headless: profile.headless !== false, ...(proxy ? { proxy } : {}), ...(profile.locale ? { locale: profile.locale } : {}), fingerprint_preset: profile.identity });
     const page = context.pages()[0] || await context.newPage();
     sessions.set(profile.id, { context, page });
     if (args.url) await page.goto(args.url, { waitUntil: 'domcontentloaded' });

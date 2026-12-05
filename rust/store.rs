@@ -29,7 +29,8 @@ pub fn open(path: impl AsRef<Path>) -> Result<Store> {
         CREATE TABLE IF NOT EXISTS profiles (
             id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, os TEXT, locale TEXT,
             proxy_id TEXT REFERENCES proxies(id) ON DELETE RESTRICT,
-            identity_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            identity_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            headless INTEGER NOT NULL DEFAULT 1
         );
         CREATE TABLE IF NOT EXISTS mailboxes (
             id TEXT PRIMARY KEY, address TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
@@ -41,5 +42,15 @@ pub fn open(path: impl AsRef<Path>) -> Result<Store> {
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );",
     )?;
+    // 2026-12-05 之前建的库没有 headless 列；CREATE TABLE IF NOT EXISTS 不会补，
+    // 必须单独 ALTER。重复执行会报 duplicate column，所以忽略那个错误。
+    if let Err(e) =
+        db.execute_batch("ALTER TABLE profiles ADD COLUMN headless INTEGER NOT NULL DEFAULT 1;")
+    {
+        let msg = e.to_string();
+        if !msg.contains("duplicate column") {
+            return Err(e);
+        }
+    }
     Ok(Arc::new(Mutex::new(db)))
 }
