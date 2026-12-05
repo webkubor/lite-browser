@@ -45,14 +45,44 @@ Rust 自托管主服务和 163 邮箱闭环已实现并在本机实测。Outlook
    （`profiles.headless` 列，旧库幂等 ALTER 补列，缺省 true 保持旧行为）；MCP `profile_create` 暴露 `headless` 布尔参数。
    同时 `identity_generate` 缺省用**宿主** OS 并返回 `{identity, os}` 让 Rust 回填；`browser_start` 不再向 Camoufox 传 `os`。
    新增 `test/fingerprint-profile.test.ts`（10 条契约），全套 260 pass / 0 fail。
-2. 🔴 **未解决且在 macOS 上无解：Canvas/WebGL 读回噪声**。
-   本机实测：即使有头 + 身份 OS = 宿主（M3 Pro），Camoufox 仍报 LeakWarning 并加噪声。
-   直接调 `planRendering('macos', undefined, namedGpu=false, ...)` 返回 `[true, null]` —— 原因是 fpgen
-   对 macOS 只记录了 5 条 GPU（Apple M1、两条老 ATI Radeon、两条 Intel HD）；**M3 Pro 不在表里**，
-   `planRendering('macos', undefined, namedGpu=false)` 仍返回 `[true, null]`。
-   这是 Camoufox 库的限制，不是本仓的 bug。**结论：macOS 只适合开发；
-   要指纹自洽的生产部署必须在 Linux**（fpgen 有 15 条 Linux GPU 记录，且 Xvfb 支持 `headless: 'virtual'` 真窗口）。
-   在 Linux 上验证 `canvas_noise` 是否自动关闭，是下一步的验收项。
+2. 🔴 **未解决：Canvas/WebGL 读回噪声 —— 真正根因是「预设点名 GPU」，不是 OS**。
+   2026-12-05 在 macOS 与 Linux 两端实测后纠正上一版判断：
+   - macOS：有头 + 身份 OS = 宿主（M3 Pro），Camoufox 仍报 LeakWarning。fpgen 对 macOS 5 条 GPU
+     不含 M3 Pro；`planRendering` 即使 `namedGpu=false` 也返回 `[true, null]`。
+   - **Linux（xiaofengzi 服务器实测，见下）：同样报 LeakWarning**。档案预设点名
+     `NVIDIA GeForce GTX 980`，而服务器无 GPU → `namedGpu=true` → 噪声必然开。
+   - 直接检查 `getRandomPreset('linux')`：返回里**永远带 webgl**（AMD Radeon / NVIDIA GTX 980 等）。
+     所以「用 fingerprint_preset 又想关掉 canvas_noise」在 Camoufox 的设计里就是矛盾的：
+     只要预设声称的 GPU ≠ 宿主实际渲染 GPU，Canvas 读回就必须被噪声遮盖。
+   - 在无 GPU 的服务器上强关 `canvas_noise=false` 会让 WebGL 字段露出软件渲染器（llvmpipe），
+     与预设的 NVIDIA 直接矛盾 —— **更糟，不能这么干**。
+   **结论：Camoufox 的 preset 模式天然带 Canvas 噪声，这是它的反检测策略，不是本仓 bug，
+   也不是换 Linux 就能解决的。** 要真正自洽只有两条路：① 用与宿主 GPU 完全一致的真实指纹
+   （不是随机 preset），或 ② 换一个不做 Canvas 读回遮蔽的引擎（需另评估）。
+
+### Linux 服务器试跑记录（2026-12-05，xiaofengzi / Ubuntu 24.04 / x86_64 / 2 核 3.6G）
+
+| 项目 | 结果 |
+|---|---|
+| Rust 服务静态二进制 | ✅ 交叉编译 musl **8.9MB**，零依赖在服务器启动；MCP 20 工具在线、鉴权正常 |
+| Node worker | ✅ 私有目录装 Node 22 + 48 包，`profile_create` 成功 |
+| Camoufox 内核分发 | ⚠️ 服务器自己从 GitHub 拉 1.3GB **~15KB/s / ETA 40 小时**；本机 Mac 32 秒下完（38MB/s），scp 3m13s（md5 一致） |
+| GUI 系统库 | ✅ 服务器缺 42 个 GUI 库（gtk3/cairo/Xcursor…）；`apt-get download` + `dpkg-deb -x` 到私有目录 + `LD_LIBRARY_PATH` 解决，**不需要 sudo 安装** |
+| Camoufox 内核启动 | ✅ `camoufox --version` 输出 `Camoufox 158.0.1-beta.41`（此前卡住的唯一原因是缺 GUI 库，不是内存、不是体积） |
+| `browser_start` | ⚠️ 二进制能启动但完整会话未跑通（MCP 响应经隧道读回异常）；出网前已停止 trial |
+| Canvas 噪声 | 🔴 仍报 LeakWarning（根因见上：预设点名 GPU） |
+
+**「体积大」的真实代价不在磁盘，而在分发**：内核 1.24GB 压缩 / 2.4GB 解压，服务器出网拉 GitHub 极慢；
+服务本体只有 8.9MB 且零依赖。部署时应把内核随镜像/离线包预置，**绝不要指望服务器现场下载**。
+
+**轻量替代核实（GitHub API 实测，不采信营销数据）**：
+
+| 项目 | 真实数据 | 判断 |
+|---|---|---|
+| `newgsmbx/obscura` | 0 star、6 月后无提交、无 release；README 自称 30MB 内存/70MB 二进制/10k stars | 数据与仓库实际严重不符，**不可信** |
+| `donutbrowser/donutbrowser` | 4564 star、Rust、AGPL-3.0、Chromium 系 | 与 Camoufox 同量级，不是轻方案 |
+
+目前没有找到「既小、又有活跃维护、又真能做指纹对抗」的 Camoufox 替代品。
 3. **指纹预设不含时区/语言与出口 IP 的一致性校验**。GHAM 侧 `shared/device-identity.ts` + `device-passport` 已有 geo 一致性逻辑，
    两边应合并为一份，避免同一账号两套指纹。
 4. 🔴 **GitHub `/signup` 拦截与「无头」无关**。实测有头 + 宿主 OS 仍被拦（同一 IP 下 `/login` 正常），
