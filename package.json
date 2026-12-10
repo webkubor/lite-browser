@@ -17,7 +17,8 @@
     "test": "bun test",
     "desktop:engines": "desktop/scripts/fetch-engines.sh",
     "desktop:dev": "cd desktop && tauri dev",
-    "desktop:build": "cd desktop && tauri build"
+    "desktop:build": "cd desktop && tauri build",
+    "desktop:build:local": "desktop/scripts/build-local.sh"
   },
   "dependencies": {
     "@azure/msal-node": "^7.2.3",
