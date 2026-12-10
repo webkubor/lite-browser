@@ -5,6 +5,10 @@ edition = "2024"
 description = "Self-hosted Agent browser and local mailbox application"
 license = "MIT"
 
+[lib]
+name = "lite_browser"
+path = "rust/lib.rs"
+
 [[bin]]
 name = "lite-browser"
 path = "rust/main.rs"

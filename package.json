@@ -14,7 +14,10 @@
     "dev": "cargo run",
     "legacy": "bun run src/cli.ts",
     "build": "cargo build --release && bun run --cwd packages/device-passport build",
-    "test": "bun test"
+    "test": "bun test",
+    "desktop:engines": "desktop/scripts/fetch-engines.sh",
+    "desktop:dev": "cd desktop && tauri dev",
+    "desktop:build": "cd desktop && tauri build"
   },
   "dependencies": {
     "@azure/msal-node": "^7.2.3",
@@ -64,6 +67,7 @@
   "license": "MIT",
   "author": "webkubor",
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13",
     "@types/bun": "latest"
   }
 }

@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --fg: #1c1c1a;
+  --muted: #6b6b66;
+  --line: #e2e1dc;
+  --card: #ffffff;
+  --accent: #2f6f4e;
+  --warn: #a3531c;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --fg: #ecebe6; --muted: #9a9993; --line: #2c2c2a; --card: #1f1f1d; --accent: #6fbf94; --warn: #e0965c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+header { padding: 20px 28px 12px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 20px; }
+h2 { margin: 0 0 12px; font-size: 15px; }
+header p { margin: 4px 0 0; color: var(--muted); }
+main { padding: 20px 28px; display: grid; gap: 20px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+input, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+tbody button { background: transparent; color: var(--fg); border-color: var(--line); padding: 2px 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.empty { color: var(--muted); text-align: center; padding: 20px; }
+tr.dead td { color: var(--muted); }
+code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.warn { color: var(--warn); }
+#error { color: var(--warn); margin: 10px 0 0; min-height: 1em; }

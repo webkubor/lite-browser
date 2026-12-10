@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "externalBin": [
+      "binaries/obscura",
+      "binaries/obscura-worker",
+      "binaries/lightpanda"
+    ]
+  }
+}
