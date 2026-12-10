@@ -14,6 +14,16 @@ need() { command -v "$1" >/dev/null 2>&1 || { echo "缺少 $1：$2" >&2; exit 1;
 need bun "https://bun.sh"
 need rustup "https://rustup.rs"
 
+nsis_ok() {
+  local t
+  t="$(mktemp -d)"
+  printf 'OutFile "%s/t.exe"\nSection\nPush 1\nExch\nPop $0\nSectionEnd\n' "$t" > "$t/probe.nsi"
+  makensis -V1 "$t/probe.nsi" >/dev/null 2>&1
+  local rc=$?
+  rm -rf "$t"
+  return $rc
+}
+
 mkdir -p "$OUT"
 cd "$DIR"
 [[ -d ../node_modules/@tauri-apps/cli ]] || (cd .. && bun install)
@@ -30,14 +40,28 @@ for target in "${TARGETS[@]}"; do
       cp "$DIR/src-tauri/target/$target/release/bundle/dmg/"*.dmg "$OUT/"
       ;;
     x86_64-pc-windows-msvc)
-      need makensis "brew install nsis"
       need cargo-xwin "cargo install --locked cargo-xwin"
       # Homebrew 的 llvm 是 keg-only，不在 PATH 里；资源编译需要它的 llvm-rc
       LLVM_BIN="$(brew --prefix llvm 2>/dev/null)/bin"
       [[ -x "$LLVM_BIN/llvm-rc" ]] || { echo "缺少 llvm-rc：brew install llvm" >&2; exit 1; }
       export PATH="$LLVM_BIN:$PATH"
-      bunx tauri build --target "$target" --runner cargo-xwin --bundles nsis
-      cp "$DIR/src-tauri/target/$target/release/bundle/nsis/"*.exe "$OUT/"
+      bunx tauri build --target "$target" --runner cargo-xwin --no-bundle
+
+      # 便携版总会产出：解压即用，Windows 10/11 自带 WebView2
+      REL="$DIR/src-tauri/target/$target/release"
+      PORTABLE="$(mktemp -d)/lite-browser"
+      mkdir -p "$PORTABLE"
+      cp "$REL/lite-browser-desktop.exe" "$PORTABLE/lite browser.exe"
+      cp "$REL/obscura.exe" "$REL/obscura-worker.exe" "$PORTABLE/"
+      (cd "$(dirname "$PORTABLE")" && rm -f "$OUT/lite-browser_windows-x64-portable.zip" && zip -qr "$OUT/lite-browser_windows-x64-portable.zip" lite-browser)
+
+      # 安装包需要能用的 makensis；Homebrew makensis 3.13 在 Apple 芯片上编译任何含 Exch 的脚本都会 bad_alloc 崩溃，先探测再打
+      if command -v makensis >/dev/null 2>&1 && nsis_ok; then
+        bunx tauri bundle --target "$target" --bundles nsis
+        cp "$REL/bundle/nsis/"*.exe "$OUT/"
+      else
+        echo "警告：本机 makensis 不可用，跳过 Windows 安装包，只产出便携版 zip" >&2
+      fi
       ;;
     *)
       echo "不支持的目标：$target" >&2
