@@ -16,6 +16,22 @@ App 启动后会做两件事：
 
 三个平台的安装包由 `.github/workflows/desktop.yml` 构建，在 Actions 的 artifact 里下载。目前没有签名：macOS 第一次打开要右键选「打开」，Windows 会弹 SmartScreen 提示。
 
+### 本机打包（CI 不可用时）
+
+合并不依赖 CI。CI 额度用完或卡住时，在一台 Mac 上直接打出全部安装包：
+
+```bash
+bun run desktop:build:local                         # 三个平台都打
+bun run desktop:build:local x86_64-pc-windows-msvc   # 只打 Windows
+```
+
+产物统一放在 `desktop/dist-local/`。Mac 的两个架构在本机编译；Windows 用 `cargo-xwin` 交叉编译，只出 NSIS `.exe`（`.msi` 只能在 Windows 上打）。第一次打 Windows 包前要装好工具链：
+
+```bash
+brew install nsis llvm
+cargo install --locked cargo-xwin
+```
+
 ## 本机开发
 
 ```bash
