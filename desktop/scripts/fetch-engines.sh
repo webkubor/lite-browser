@@ -57,7 +57,7 @@ fetch() { # <url> <file> <sha256>
     return
   fi
   echo "下载 $2 …"
-  curl -fsSL --retry 3 -o "$file.part" "$url"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "$file.part" "$url" || curl -fsSL --http1.1 --retry 3 --retry-all-errors -o "$file.part" "$url"
   mv "$file.part" "$file"
   sha_ok "$sha" "$file" || { echo "校验失败：$2" >&2; rm -f "$file"; exit 1; }
 }
