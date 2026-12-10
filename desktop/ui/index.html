@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lite browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>lite browser</h1>
+    <p id="service">正在启动服务…</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>启动档案</h2>
+      <form id="start">
+        <label>档案名
+          <input name="profile" required pattern="[A-Za-z0-9_-]+" placeholder="例如 shop-01">
+        </label>
+        <label>内核
+          <select name="kind">
+            <option value="obscura">Obscura（可交互、可截图）</option>
+            <option value="lightpanda">Lightpanda（只读、最轻）</option>
+          </select>
+        </label>
+        <label>代理
+          <input name="proxy" placeholder="http://user:pass@host:port 或 socks5h://…，可留空">
+        </label>
+        <label>时区
+          <input name="timezone" placeholder="留空则按代理出口自动设置">
+        </label>
+        <button type="submit">启动</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section>
+      <h2>运行中的档案</h2>
+      <table>
+        <thead>
+          <tr><th>档案</th><th>内核</th><th>出口</th><th>时区</th><th>CDP 地址</th><th>内存</th><th></th></tr>
+        </thead>
+        <tbody id="engines"><tr><td colspan="7" class="empty">还没有运行中的档案</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
