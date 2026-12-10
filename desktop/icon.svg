@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="228" fill="#1f3d2e"/>
-  <circle cx="512" cy="512" r="300" fill="none" stroke="#e9f2ec" stroke-width="56"/>
-  <path d="M212 512h600M512 212c-110 120-110 480 0 600M512 212c110 120 110 480 0 600" fill="none" stroke="#e9f2ec" stroke-width="40" stroke-linecap="round"/>
-  <circle cx="742" cy="282" r="84" fill="#8fd6a9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="lite browser">
+  <title>lite browser</title>
+  <defs>
+    <linearGradient id="lb-mac-plate" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6ECF7"/></linearGradient>
+    <linearGradient id="lb-mac-blade" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#lb-mac-plate)"/>
+  <g transform="translate(170 166) scale(2.7)">
+    <path fill="#312E81" d="M40 44 L80 78 L128 222 L44 100Z"/>
+    <path fill="url(#lb-mac-blade)" d="M40 44 L98 48 L230 136 L78 86Z"/>
+  </g>
 </svg>

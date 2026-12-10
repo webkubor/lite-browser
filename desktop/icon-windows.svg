@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="lite browser">
+  <title>lite browser</title>
+  <defs>
+    <linearGradient id="lb-win-plate" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6ECF7"/></linearGradient>
+    <linearGradient id="lb-win-blade" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="200" fill="url(#lb-win-plate)"/>
+  <g transform="translate(63 72) scale(3.4)">
+    <path fill="#312E81" d="M40 44 L80 78 L128 222 L44 100Z"/>
+    <path fill="url(#lb-win-blade)" d="M40 44 L98 48 L230 136 L78 86Z"/>
+  </g>
+</svg>
