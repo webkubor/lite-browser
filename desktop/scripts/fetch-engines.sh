@@ -66,8 +66,18 @@ fetch "https://github.com/h4ckf0r0day/obscura/releases/download/$OBSCURA_VERSION
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+winpath() { cygpath -w "$1" 2>/dev/null || printf '%s' "$1"; }
 case "$OBSCURA_ASSET" in
-  *.zip) unzip -q "$CACHE_DIR/$OBSCURA_ASSET" -d "$TMP" ;;
+  *.zip)
+    # Windows runner 的 Git Bash 不一定带 unzip（2026-12-11 的 windows-2025 镜像就没有），
+    # 它自带的 tar 又是 GNU 版、解不了 zip，所以退到 PowerShell 解压。
+    if command -v unzip >/dev/null 2>&1; then
+      unzip -q "$CACHE_DIR/$OBSCURA_ASSET" -d "$TMP"
+    else
+      powershell.exe -NoProfile -NonInteractive -Command \
+        "Expand-Archive -LiteralPath '$(winpath "$CACHE_DIR/$OBSCURA_ASSET")' -DestinationPath '$(winpath "$TMP")'"
+    fi
+    ;;
   *) tar xzf "$CACHE_DIR/$OBSCURA_ASSET" -C "$TMP" ;;
 esac
 for name in obscura obscura-worker; do
