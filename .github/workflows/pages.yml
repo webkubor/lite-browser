@@ -1,0 +1,66 @@
+name: Deploy lite-browser site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # website/ 就是发布目录；发布前检查页面引用的每个本地资源都存在，避免上线后 404。
+      - name: Check local assets referenced by the pages
+        run: |
+          python3 - <<'PYTHON'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          SITE = Path("website")
+
+          class LocalRefs(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  url = attrs.get("src") or attrs.get("href")
+                  if not url:
+                      return
+                  parts = urlsplit(url)
+                  if parts.netloc or parts.scheme or not parts.path:
+                      return  # 外链、纯锚点（如 #faq）不检查
+                  target = SITE / parts.path
+                  assert target.is_file(), f"{self.page}: {url} -> {target} 不存在"
+
+          for page in ["index.html", "preview.html"]:
+              parser = LocalRefs()
+              parser.page = page
+              parser.feed((SITE / page).read_text(encoding="utf-8"))
+              print(f"{page}: 本地资源检查通过")
+          PYTHON
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
