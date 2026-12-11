@@ -58,7 +58,7 @@ docker compose up -d --build
 ### 📦 安装与升级 (Install & Upgrade)
 ```bash
 # 全局更新构建
-cd ~/dev/agent-infra/lite-browser && bun run build
+cd ~/dev/ai-apps/lite-browser && bun run build
 # 或通过一键脚本安装
 curl -fsSL https://raw.githubusercontent.com/webkubor/lite-browser/main/install.sh | bash
 ```
@@ -99,7 +99,7 @@ curl -fsSL https://raw.githubusercontent.com/webkubor/lite-browser/main/install.
 ### 📦 安装与升级 (Install & Upgrade)
 ```bash
 # 全局更新构建
-cd ~/dev/agent-infra/lite-browser && bun run build
+cd ~/dev/ai-apps/lite-browser && bun run build
 # 或通过一键脚本安装
 curl -fsSL https://raw.githubusercontent.com/webkubor/lite-browser/main/install.sh | bash
 ```
@@ -128,7 +128,7 @@ curl -fsSL https://raw.githubusercontent.com/webkubor/lite-browser/main/install.
 ### 📦 安装与升级 (Install & Upgrade)
 ```bash
 # 全局更新构建
-cd ~/dev/agent-infra/lite-browser && bun run build
+cd ~/dev/ai-apps/lite-browser && bun run build
 # 或通过一键脚本安装
 curl -fsSL https://raw.githubusercontent.com/webkubor/lite-browser/main/install.sh | bash
 ```
