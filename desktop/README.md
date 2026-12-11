@@ -52,6 +52,37 @@ App 退出（包括收到 SIGTERM）时会关掉所有内核；如果 App 被强
 LITE_BROWSER_AUTOSTART='[{"kind":"obscura","profile":"demo","proxy":"http://127.0.0.1:7890"}]' bun run desktop:dev
 ```
 
+## 反馈与埋点
+
+应用内「反馈」入口把 bug / 建议 / 咨询提交到统一反馈接口（`https://api.webkubor.online/v1/feedback/submit`），带幂等键防重复提交；版本号编译期从 `Cargo.toml` 注入，用户不用填。提交成功后单号和回执令牌存在浏览器 localStorage（键 `lite_browser_feedback_receipts`）。再打开反馈对话框，「我提过的反馈」会列出最近 5 条的处理状态，官方答复直接显示在对应条目下面（凭回执令牌查询，不需要登录，也不用留联系方式）。
+
+埋点只报一件事：应用启动了。启动成功后后台发一次 `app_open` 事件到统一埋点接口，不带任何标识、档案名、代理或用户数据；不重试、不落盘，超时 800ms，失败即忽略。debug 构建不发。用户设了 `DO_NOT_TRACK=1`、`DNT=1` 或 `LITE_BROWSER_NO_TELEMETRY=1`（true/yes 同样生效）就不发。埋点请求由 Rust 侧发出，不受 CSP 限制。
+
+## 发布与自动更新
+
+App 内「关于」对话框可手动检查更新；启动后也会静默检查，窗口回到前台按间隔复查。更新走 `tauri-plugin-updater`，manifest 是仓库里的 `updater/latest.json`（经 raw.githubusercontent.com 拉取），安装包用 minisign 签名。出更新包的流程：
+
+1. 同步版本号：`desktop/src-tauri/tauri.conf.json` 和 `desktop/src-tauri/Cargo.toml` 两处 `version` 改成一致（编译期注入反馈的 `app_version`，不一致会让更新校验混乱）。
+2. 在 Mac 上打带签名的更新包（基础配置 `createUpdaterArtifacts` 保持 `false`，只有这一步用 `--config` 打开，所以日常构建和 CI 不需要私钥）：
+
+   ```bash
+   bun run desktop:engines            # 下载内核到 src-tauri/binaries
+   UPDATER=1 bash desktop/scripts/build-local.sh aarch64-apple-darwin
+   ```
+
+   脚本从本机凭据库 `secret://cli/tauri/lite-browser-updater` 读签名私钥（只经环境变量传给 tauri，不打印、不落盘），产物收在 `desktop/dist-local/updater/`：`lite-browser_<版本>_<架构>.app.tar.gz` + `.sig`，本机 makensis 可用时还有 Windows 的 `lite-browser_<版本>_x64-setup.exe` + `.sig`。
+3. 把第 2 步产物作为 Release 资产上传（tag 形如 `desktop-v0.2.0`），然后生成 manifest：
+
+   ```bash
+   bun desktop/scripts/gen-latest-json.js -v 0.2.0 -t desktop-v0.2.0 \
+     -n "这次更新的一句话说明" -o desktop/dist-local/updater/latest.json
+   ```
+
+   脚本按命名约定从 `desktop/dist-local/updater/` 读各平台 `.sig` 填 `signature`，产物 URL 指向 Release 下载地址；缺哪个平台的产物就跳过哪个，产物和 `.sig` 必须成对出现。
+4. 把生成的 `latest.json` 提交到仓库 `updater/latest.json` 并推到 `main`，已装用户就能收到更新。
+
+私钥别名 `secret://cli/tauri/lite-browser-updater`（对应公钥 `…updater.pub`，已写进 `tauri.conf.json`）。丢了私钥等于丢掉既有用户的更新通道，只存在本机凭据库里，不要写进任何文件或日志。
+
 ## 暂未覆盖
 
 - Windows 和 Intel Mac 的安装包要靠 CI 构建，还没在真机上装过、跑过。

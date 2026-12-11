@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-submit-product-feedback"
+description = "Enables the submit_product_feedback command without any pre-configured scope."
+commands.allow = ["submit_product_feedback"]
+
+[[permission]]
+identifier = "deny-submit-product-feedback"
+description = "Denies the submit_product_feedback command without any pre-configured scope."
+commands.deny = ["submit_product_feedback"]

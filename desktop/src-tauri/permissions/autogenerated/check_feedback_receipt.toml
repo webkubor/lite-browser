@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-feedback-receipt"
+description = "Enables the check_feedback_receipt command without any pre-configured scope."
+commands.allow = ["check_feedback_receipt"]
+
+[[permission]]
+identifier = "deny-check-feedback-receipt"
+description = "Denies the check_feedback_receipt command without any pre-configured scope."
+commands.deny = ["check_feedback_receipt"]

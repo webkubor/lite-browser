@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [未发布]
+
+### 桌面版（desktop）
+- 新增应用内反馈：页头「反馈」入口，支持缺陷 / 功能建议 / 使用咨询三类，提交到统一反馈接口并返回单号，回执存本地。
+- 新增匿名埋点：应用启动后发送一次 `app_open` 事件（不含任何用户数据与标识），`DO_NOT_TRACK` / `DNT` / `LITE_BROWSER_NO_TELEMETRY` 可关闭，debug 构建不发送。
+- 新增自动更新：接入 `tauri-plugin-updater`，「关于」对话框可检查并安装更新，启动后静默检查、回到前台按间隔复查；配套发布工具（`UPDATER=1` 签名构建与 `gen-latest-json.js` manifest 生成）。
+
 ## [2.0.0] - 2026-11-27 — 1.0MCP 自托管应用
 
 > **一句话摘要**：把 `device-passport`、`mailcase` 和 `lite-browser` 收敛为 Rust 自托管应用，提供 163 真实邮箱、本地测试邮箱、浏览器档案、代理池与 MCP 控制台。

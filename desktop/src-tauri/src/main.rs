@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod analytics;
 mod engines;
+mod feedback;
+mod updater;
 
 use engines::{EngineInfo, EngineKind, EngineManager, StartRequest};
 use serde::Serialize;
@@ -81,6 +84,8 @@ fn main() {
     let (tx, rx) = oneshot::channel::<()>();
 
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppState {
             engines: engines.clone(),
             service_url,
@@ -90,7 +95,11 @@ fn main() {
             service_info,
             engine_start,
             engine_list,
-            engine_stop
+            engine_stop,
+            updater::check_update,
+            updater::install_update,
+            feedback::submit_product_feedback,
+            feedback::check_feedback_receipt
         ])
         .setup(move |app| {
             tauri::async_runtime::spawn(async move {
@@ -103,6 +112,8 @@ fn main() {
             });
             exit_on_signal(app.handle().clone());
             autostart(app.handle().clone());
+            // App 启动成功后记一次匿名 app_open；失败即忽略，不影响启动。
+            analytics::app_open();
             Ok(())
         })
         .build(tauri::generate_context!())
