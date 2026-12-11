@@ -14,7 +14,7 @@ App 启动后会做两件事：
 | macOS Apple 芯片 / Intel | `.dmg` | Obscura + Lightpanda |
 | Windows x64 | `.exe`（NSIS，装在当前用户目录）与 `.msi` | 只有 Obscura（Lightpanda 没有原生 Windows 版，界面里这一项会禁用） |
 
-三个平台的安装包由 `.github/workflows/desktop.yml` 构建，在 Actions 的 artifact 里下载。目前没有签名：macOS 第一次打开要右键选「打开」，Windows 会弹 SmartScreen 提示。
+三个平台的安装包由 `.github/workflows/desktop.yml` 在 Windows / macOS 的 runner 上构建。正式渠道是 GitHub Releases（tag 形如 `desktop-v0.1.0`），官网 <https://webkubor.github.io/lite-browser/> 上的下载按钮直链到对应文件；CI 产物同时存为 Actions 的 artifact。目前没有开发者签名与公证：macOS 第一次打开要右键选「打开」，Windows 会弹 SmartScreen 提示。
 
 ### 本机打包（CI 不可用时）
 
@@ -67,25 +67,34 @@ App 内「关于」对话框可手动检查更新；启动后也会静默检查�
 
    ```bash
    bun run desktop:engines            # 下载内核到 src-tauri/binaries
-   UPDATER=1 bash desktop/scripts/build-local.sh aarch64-apple-darwin
+   UPDATER=1 bash desktop/scripts/build-local.sh aarch64-apple-darwin x86_64-apple-darwin
    ```
 
-   脚本从本机凭据库 `secret://cli/tauri/lite-browser-updater` 读签名私钥（只经环境变量传给 tauri，不打印、不落盘），产物收在 `desktop/dist-local/updater/`：`lite-browser_<版本>_<架构>.app.tar.gz` + `.sig`，本机 makensis 可用时还有 Windows 的 `lite-browser_<版本>_x64-setup.exe` + `.sig`。
-3. 把第 2 步产物作为 Release 资产上传（tag 形如 `desktop-v0.2.0`），然后生成 manifest：
+   脚本从本机凭据库 `secret://cli/tauri/lite-browser-updater` 读签名私钥（只经环境变量传给 tauri，不打印、不落盘），产物收在 `desktop/dist-local/updater/`：`lite-browser_<版本>_<架构>.app.tar.gz` + `.sig`。
+3. Windows 安装包用 CI 在真实 Windows 上构建的产物（`desktop.yml` 的 `lite-browser-windows-x64` artifact），下载后改名成 `lite-browser_<版本>_x64-setup.exe`，放进 `desktop/dist-local/updater/`，在本机手工补签名：
+
+   ```bash
+   TAURI_SIGNING_PRIVATE_KEY="$(ky get secret://cli/tauri/lite-browser-updater)" \
+   TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" \
+     bunx tauri signer sign --app-version <版本> desktop/dist-local/updater/lite-browser_<版本>_x64-setup.exe
+   ```
+
+   这样私钥不用放进 CI。本机 makensis 可用时也可以走 `UPDATER=1 bash desktop/scripts/build-local.sh x86_64-pc-windows-msvc` 交叉编译，产物同样收在 `desktop/dist-local/updater/`。
+4. 把上面的产物连同 `.dmg` / `.msi` 作为 Release 资产上传（tag 形如 `desktop-v0.2.0`，文件名不要带空格），然后生成 manifest：
 
    ```bash
    bun desktop/scripts/gen-latest-json.js -v 0.2.0 -t desktop-v0.2.0 \
-     -n "这次更新的一句话说明" -o desktop/dist-local/updater/latest.json
+     -n "这次更新的一句话说明" -o updater/latest.json
    ```
 
-   脚本按命名约定从 `desktop/dist-local/updater/` 读各平台 `.sig` 填 `signature`，产物 URL 指向 Release 下载地址；缺哪个平台的产物就跳过哪个，产物和 `.sig` 必须成对出现。
-4. 把生成的 `latest.json` 提交到仓库 `updater/latest.json` 并推到 `main`，已装用户就能收到更新。
+   脚本按命名约定从 `desktop/dist-local/updater/` 读各平台产物和同名 `.sig` 填 `signature`，产物 URL 指向 Release 下载地址；缺哪个平台的产物就跳过哪个，产物和 `.sig` 必须成对出现。
+5. 发布 Release 之后，把生成的 `latest.json` 提交到仓库 `updater/latest.json` 并推到 `main`，已装用户就能收到更新。先发 Release 再推 `main`，避免 App 拉到清单却下载不到包。
 
 私钥别名 `secret://cli/tauri/lite-browser-updater`（对应公钥 `…updater.pub`，已写进 `tauri.conf.json`）。丢了私钥等于丢掉既有用户的更新通道，只存在本机凭据库里，不要写进任何文件或日志。
 
 ## 暂未覆盖
 
-- Windows 和 Intel Mac 的安装包要靠 CI 构建，还没在真机上装过、跑过。
+- Windows 和 Intel Mac 的安装包还没在真机上装过、跑过，自动更新在 Windows 上也还没真机验证过。
 - 代码签名与公证（需要 Apple Developer 证书和 Windows 代码签名证书）。
 - Camoufox 重身份层、代理池管理、用户 skills 目录、实时画面。
 - Obscura 指纹不能固定（[h4ckf0r0day/obscura#1882](https://github.com/h4ckf0r0day/obscura/issues/1882)），所以现在的档案还不能当长期账号身份用。

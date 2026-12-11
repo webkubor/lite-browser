@@ -1,0 +1,19 @@
+{
+  "version": "0.1.0",
+  "notes": "首个桌面预览版：应用内反馈、自动更新、匿名启动统计，官网上线。",
+  "pub_date": "2026-12-11T06:10:48.483Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSYkFBdmJuNGN6UFhLZmlYR1hJeUUzZittNFNwWXZPK1UrOWVqQ0JRMjRqTkhCci9GK0hjS0FMYWgzKzVlRlE3bGNRamR0TGJzdGIyVXNRdFJXV2pCZEkzZC9XWmRaTFFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTY3NDY4CWZpbGU6bGl0ZSBicm93c2VyLmFwcC50YXIuZ3oJdmVyc2lvbjowLjEuMApoRUwwdWowaE5meGlyWVdPQlpscXZTUWRMaFQxVkdLRHJ6OFRzZmkzOGlMOFRLQlhxK3BhTmhwak00dldxSEJNOENmODlxdnRSR3lHTDlLam1sMW5CUT09Cg==",
+      "url": "https://github.com/webkubor/lite-browser/releases/download/desktop-v0.1.0/lite-browser_0.1.0_aarch64.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSYkFBdmJuNGN6UFZ0aVBmZlBqbk56bkpMWXNBU2x6NUZDTngvZU9Xa21FMVBJYmFyVE5IeElEQnY5ODVBbm4rc3I1QjBOcFk4bnBiZCt5UHlnL0lneXpyYkVvZEowVXdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTY4MjUyCWZpbGU6bGl0ZSBicm93c2VyLmFwcC50YXIuZ3oJdmVyc2lvbjowLjEuMApMYTFDaGw1K0pGYkhlSm95T01QbUZBb3FJT2hCYWIvblB3aW1obTh2R2ZWOVFCVTIycVpWZGRNU3ZDdDEraDJxeloxaWFyWkRXLzNDVzFveEJNR1dBUT09Cg==",
+      "url": "https://github.com/webkubor/lite-browser/releases/download/desktop-v0.1.0/lite-browser_0.1.0_x86_64.app.tar.gz"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSYkFBdmJuNGN6UFdzaE9YaWxkWkk5QTVGN1pFT0xDbkpSM2RUek1MUGtiYnRDdCtsNnk4VHMyZTVUTWFmOU1vOGljOXpGNXVqSGhkTTYzbFRiNmJXYVVvZXhoQ2sybmdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTY5MzE2CWZpbGU6bGl0ZS1icm93c2VyXzAuMS4wX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMApGQzJSK2hjL0ZvYTRkdzNES1V3V1FraGxnUWxNYlEyRDlzMWV6UnluMi8zRWRZVVU2bHVqK0pnd0p0dFpFdkhuUjBLeUdPaEQ2TUVEbEFmTTdVN2RCdz09Cg==",
+      "url": "https://github.com/webkubor/lite-browser/releases/download/desktop-v0.1.0/lite-browser_0.1.0_x64-setup.exe"
+    }
+  }
+}
