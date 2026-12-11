@@ -14,7 +14,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); }
-header { padding: 20px 28px 12px; border-bottom: 1px solid var(--line); }
+header { padding: 20px 28px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.header-actions { display: flex; gap: 8px; }
 h1 { margin: 0; font-size: 20px; }
 h2 { margin: 0 0 12px; font-size: 15px; }
 header p { margin: 4px 0 0; color: var(--muted); }
@@ -34,3 +35,30 @@ tr.dead td { color: var(--muted); }
 code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .warn { color: var(--warn); }
 #error { color: var(--warn); margin: 10px 0 0; min-height: 1em; }
+
+/* 次要操作按钮（页头入口、对话框取消） */
+button.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); padding: 20px 22px; width: min(440px, calc(100vw - 48px)); box-shadow: 0 12px 40px rgb(0 0 0 / .25); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+dialog h2 { margin: 0 0 12px; font-size: 15px; }
+/* 对话框里的表单单列排；主界面那条五列网格是给「启动档案」的，不能套到对话框上 */
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: stretch; }
+dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+dialog textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; min-height: 72px; }
+.about-version { margin: 0; color: var(--muted); }
+.about-version strong { color: var(--fg); }
+#update-detail { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 2px 0; }
+#update-detail p { margin: 0 0 6px; }
+#update-notes { color: var(--muted); white-space: pre-line; }
+#update-progress { width: 100%; height: 8px; }
+.hint { color: var(--muted); margin: 0; min-height: 1.2em; }
+
+/* 反馈对话框里的「我提过的反馈」：去掉 main 里 section 的卡片样式 */
+#feedback-mine { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0 0; }
+#feedback-mine h3 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+#feedback-receipts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+#feedback-receipts li { display: grid; gap: 2px; }
+.receipt-status { color: var(--muted); }
+.receipt-reply { margin: 2px 0 0; white-space: pre-line; }

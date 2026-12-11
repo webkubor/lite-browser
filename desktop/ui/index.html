@@ -8,8 +8,14 @@
 </head>
 <body>
   <header>
-    <h1>lite browser</h1>
-    <p id="service">正在启动服务…</p>
+    <div>
+      <h1>lite browser</h1>
+      <p id="service">正在启动服务…</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="open-about" class="ghost" aria-haspopup="dialog" aria-controls="about-dialog">关于</button>
+      <button type="button" id="open-feedback" class="ghost" aria-haspopup="dialog" aria-controls="feedback-dialog">反馈</button>
+    </div>
   </header>
 
   <main>
@@ -46,6 +52,51 @@
       </table>
     </section>
   </main>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog">
+      <h2 id="about-title">关于 lite browser</h2>
+      <p class="about-version">当前版本 <strong id="about-version">…</strong></p>
+      <div id="update-detail" hidden>
+        <p><strong id="update-version"></strong></p>
+        <p id="update-notes" class="update-notes"></p>
+      </div>
+      <progress id="update-progress" hidden max="100"></progress>
+      <p id="update-status" class="hint" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="ghost close" value="cancel">关闭</button>
+        <button type="button" id="check-update">检查更新</button>
+        <button type="button" id="install-update" hidden>下载并安装</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="feedback-dialog" aria-labelledby="feedback-title">
+    <form id="feedback-form" autocomplete="off">
+      <h2 id="feedback-title">反馈</h2>
+      <label for="feedback-kind">类型</label>
+      <select id="feedback-kind">
+        <option value="bug">缺陷（Bug）</option>
+        <option value="request">功能建议（Request）</option>
+        <option value="question">使用咨询（Question）</option>
+      </select>
+      <label for="feedback-title-input">标题</label>
+      <input id="feedback-title-input" required maxlength="120" placeholder="简要描述问题或建议">
+      <label for="feedback-body">详细描述</label>
+      <textarea id="feedback-body" required rows="4" maxlength="4000" placeholder="说明复现步骤或期望效果"></textarea>
+      <label for="feedback-contact">联系方式（选填）</label>
+      <input id="feedback-contact" maxlength="120" placeholder="邮箱或称呼，便于回复">
+      <p id="feedback-status" class="hint" role="status"></p>
+      <section id="feedback-mine" hidden aria-labelledby="feedback-mine-title">
+        <h3 id="feedback-mine-title">我提过的反馈</h3>
+        <ul id="feedback-receipts"></ul>
+      </section>
+      <div class="dialog-actions">
+        <button type="button" class="ghost close" value="cancel">取消</button>
+        <button type="submit" id="feedback-submit">提交</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="main.js"></script>
 </body>

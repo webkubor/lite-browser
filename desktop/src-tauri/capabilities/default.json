@@ -3,5 +3,17 @@
   "identifier": "default",
   "description": "主窗口可调用的命令",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-service-info",
+    "allow-engine-start",
+    "allow-engine-list",
+    "allow-engine-stop",
+    "allow-check-update",
+    "allow-install-update",
+    "allow-submit-product-feedback",
+    "allow-check-feedback-receipt"
+  ]
 }
