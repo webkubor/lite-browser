@@ -1,11 +1,31 @@
 # CHANGELOG
 
-## [未发布]
+## [桌面版 0.1.0] - 2026-12-11 — 桌面预览版首发
 
-### 桌面版（desktop）
-- 新增应用内反馈：页头「反馈」入口，支持缺陷 / 功能建议 / 使用咨询三类，提交到统一反馈接口并返回单号，回执存本地。
-- 新增匿名埋点：应用启动后发送一次 `app_open` 事件（不含任何用户数据与标识），`DO_NOT_TRACK` / `DNT` / `LITE_BROWSER_NO_TELEMETRY` 可关闭，debug 构建不发送。
-- 新增自动更新：接入 `tauri-plugin-updater`，「关于」对话框可检查并安装更新，启动后静默检查、回到前台按间隔复查；配套发布工具（`UPDATER=1` 签名构建与 `gen-latest-json.js` manifest 生成）。
+> **一句话摘要**：lite browser 第一次以桌面安装包的形式发布（macOS / Windows），可以在应用里提反馈，并通过应用内更新拿到后续版本。
+
+### 新增特性
+- 桌面版首个预览版（Tauri 2）：macOS Apple 芯片 / Intel 的 `.dmg`，Windows x64 的 `.exe`（NSIS）与 `.msi`。
+- 应用内反馈：页头「反馈」入口，支持缺陷 / 功能建议 / 使用咨询三类，提交后返回单号；再打开可查看最近 5 条的处理状态和官方答复。
+- 自动更新：「关于」对话框可检查并安装更新；启动后静默检查，窗口回到前台时间隔 30 分钟以上复查。更新包用 minisign 签名，App 内置公钥验签。
+- 匿名启动统计：应用启动后发送一次 `app_open` 事件，不含任何标识或用户数据；`DO_NOT_TRACK=1`、`DNT=1`、`LITE_BROWSER_NO_TELEMETRY=1` 任一可关闭，debug 构建不发送。
+- 官网 <https://webkubor.github.io/lite-browser/>，推到 `main` 后自动发布。
+
+### 体验与性能优化
+- 首个版本，暂无单独的体验或性能变化。
+
+### 缺陷修复
+- 首个版本，暂无单独的缺陷修复。
+
+### 破坏性变更与迁移
+- 无破坏性变更。桌面版版本号从 0.1.0 单独演进，与自托管服务的 2.0.0 互不影响。
+
+### 安装与升级
+```sh
+curl -fLO https://github.com/webkubor/lite-browser/releases/download/desktop-v0.1.0/lite-browser_0.1.0_aarch64.dmg
+```
+
+上面是 macOS Apple 芯片的包；Intel Mac 用 `lite-browser_0.1.0_x86_64.dmg`，Windows x64 用 `lite-browser_0.1.0_x64-setup.exe`（NSIS）或 `.msi`，都在 [desktop-v0.1.0](https://github.com/webkubor/lite-browser/releases/tag/desktop-v0.1.0)。安装包没有做开发者签名与公证：macOS 第一次打开要右键选「打开」，Windows 会弹 SmartScreen 提示。
 
 ## [2.0.0] - 2026-11-27 — 1.0MCP 自托管应用
 

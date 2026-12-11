@@ -2,6 +2,14 @@
 
 `lite-browser` 是可自托管的 Agent 浏览器与本地邮箱应用：Rust 主服务、SQLite 数据库、Mailpit 本地邮件服务；Agent 通过 MCP 使用邮箱和远程浏览器档案。
 
+## 桌面版（预览）
+
+`desktop/` 是 Tauri 2 桌面应用：App 启动时在进程内拉起 lite-browser 服务（`http://127.0.0.1:8797`，MCP 入口 `/mcp`），再按档案启动轻内核。一个档案对应一个进程、一个代理，时区跟随代理出口，默认不带 Chromium；空闲档案实测占 16–22MB 内存。
+
+官网与下载见 <https://webkubor.github.io/lite-browser/>，安装包在 [GitHub Releases](https://github.com/webkubor/lite-browser/releases)：macOS Apple 芯片 / Intel 的 `.dmg`，Windows x64 的 `.exe`（NSIS）与 `.msi`。应用内有「反馈」入口和自动更新。
+
+目前是预览版，安装包没有做开发者签名与公证：macOS 第一次打开要右键选「打开」，Windows 会弹 SmartScreen 提示。构建、埋点与更新发布流程见 [desktop/README.md](desktop/README.md)。
+
 ## 快速部署
 
 ```sh
@@ -67,6 +75,8 @@ Docker 部署时把 `MAILCASE_IMAP_PASSWORD` 配置到仅服务进程可读的�
 
 - `rust/`：Rust HTTP/MCP 服务、SQLite 和 SMTP 邮件发送。
 - `src/browser-worker.mjs`：按需启动的 Camoufox + Playwright 浏览器驱动。
+- `desktop/`：Tauri 2 桌面应用（预览版），说明见 [desktop/README.md](desktop/README.md)。
+- `website/`：官网静态页，推到 `main` 后由 GitHub Pages 发布到 <https://webkubor.github.io/lite-browser/>。
 - `packages/device-passport`：设备身份与请求指纹工具，原仓库历史保留。
 - `packages/mailcase`：Mailpit/IMAP provider 与验证码提取，原仓库历史保留；当前应用首版接入 Mailpit 本地邮箱。
 
