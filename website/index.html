@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>lite browser · 轻的桌面指纹浏览器（macOS / Windows）</title>
+  <meta name="description" content="lite browser 是轻的桌面指纹浏览器：一个档案一个进程一个代理，时区跟随代理出口，默认不带 Chromium。空闲档案实测只占 16–22MB 内存，支持 macOS 与 Windows。">
+  <meta name="keywords" content="指纹浏览器, 轻量浏览器, 反检测浏览器, 代理浏览器, 多账号浏览器, antidetect browser, fingerprint browser, lite browser">
+  <meta name="author" content="webkubor">
+  <link rel="author" href="https://github.com/webkubor">
+  <link rel="canonical" href="https://webkubor.github.io/lite-browser/">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="lite browser · 轻的桌面指纹浏览器（macOS / Windows）">
+  <meta property="og:description" content="一个档案一个进程一个代理，时区跟随代理出口，默认不带 Chromium。空闲档案实测只占 16–22MB 内存。">
+  <meta property="og:url" content="https://webkubor.github.io/lite-browser/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "lite browser",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "macOS, Windows",
+    "description": "轻的桌面指纹浏览器：一个档案一个进程一个代理，时区跟随代理出口，默认不带 Chromium。",
+    "downloadUrl": "https://github.com/webkubor/lite-browser/releases",
+    "codeRepository": "https://github.com/webkubor/lite-browser"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="lite browser 首页">
+      <svg class="blade" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志">
+        <defs><linearGradient id="lb-mark-nav" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+        <path class="blade-short" d="M40 44 L80 78 L128 222 L44 100Z"/>
+        <path fill="url(#lb-mark-nav)" d="M40 44 L98 48 L230 136 L78 86Z"/>
+      </svg>
+      <span>LITE BROWSER</span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#problem">解决的问题</a>
+      <a href="#features">能力</a>
+      <a href="#compare">对比</a>
+      <a href="#how">工作方式</a>
+      <a href="#limits">当前限制</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">下载 <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <svg class="blade blade-hero" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志，两片直边刀刃在尖顶咬合">
+        <defs><linearGradient id="lb-mark-hero" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+        <path class="blade-short" d="M40 44 L80 78 L128 222 L44 100Z"/>
+        <path fill="url(#lb-mark-hero)" d="M40 44 L98 48 L230 136 L78 86Z"/>
+      </svg>
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> 预览版 · MACOS / WINDOWS · 默认不带 CHROMIUM</p>
+      <h1 id="hero-title">轻的桌面<span class="grad">指纹浏览器</span></h1>
+      <p class="hero-lede">一个档案一个进程一个代理，时区跟随代理出口。空闲档案实测只占 <span class="nowrap">16–22MB</span> 内存，代理不通就不启动，不让流量偷偷直连。</p>
+      <div class="hero-actions">
+        <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="macos-arm64">下载 macOS 版（Apple 芯片）<span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="https://github.com/webkubor/lite-browser/releases" data-download="windows-nsis">下载 Windows 版（x64）</a>
+        <a class="button ghost" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">查看全部版本 <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="hero-meta">Intel Mac 与 Windows 安装包（.exe / .msi）也在 Releases 页 · 安装包未签名，首次打开的提示见<a class="nowrap" href="#limits">当前限制</a></p>
+    </section>
+
+    <section class="preview-section" aria-label="界面预览">
+      <figure class="preview-frame">
+        <a href="preview.html" aria-label="查看界面预览原图">
+          <img src="assets/ui-preview.png" alt="lite browser 界面预览：左侧是启动档案的表单（档案名、内核、代理、时区），右侧表格列出运行中档案的出口、时区、CDP 地址与内存占用" width="1080" height="720" fetchpriority="high">
+        </a>
+        <figcaption>界面预览（示例数据），实际界面以应用为准</figcaption>
+      </figure>
+    </section>
+
+    <section class="problem section" id="problem" aria-labelledby="problem-title">
+      <div class="section-kicker">THE PROBLEM</div>
+      <div class="problem-grid">
+        <h2 id="problem-title">指纹浏览器，<br>不该先付 1.3GB。</h2>
+        <div>
+          <p>要做指纹隔离，常见路线是带一套完整 Chromium，或者用 Firefox 系的 Camoufox——后者光是内核就约 1.3GB，缓存目录 2.6G，还没开始开档案，磁盘就先满了。</p>
+          <p>lite browser 换了思路：默认不带 Chromium，按档案选轻内核——Obscura 能交互、能截图，装完 142MB；Lightpanda 只读、最轻，88MB 单文件。空闲档案各占 22MB / 16MB 内存，多开几个档案，内存也不再是第一位成本。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="section-kicker">CAPABILITIES</div>
+      <h2 id="features-title">三件事，做好就够</h2>
+      <div class="cap-grid">
+        <article class="glass">
+          <span class="cap-icon" aria-hidden="true">⚡</span>
+          <h3>轻内核，不带 Chromium</h3>
+          <p>Obscura 负责登录态操作、截图这类交互任务；Lightpanda 负责抓取和读正文。两个内核加起来 230MB，空闲常驻各占 16–22MB。</p>
+        </article>
+        <article class="glass">
+          <span class="cap-icon" aria-hidden="true">⇄</span>
+          <h3>一个档案，一个代理</h3>
+          <p>档案和进程、代理一一对应。启动前先经代理查一次出口，把时区对齐到出口所在地；代理不通就报错，不回落直连。</p>
+        </article>
+        <article class="glass">
+          <span class="cap-icon" aria-hidden="true">⌘</span>
+          <h3>本地服务，Agent 可接入</h3>
+          <p>应用启动时在 127.0.0.1:8797 起一个 lite-browser 服务，MCP 入口是 /mcp，脚本和 Agent 可以直接调用。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section compare" id="compare" aria-labelledby="compare-title">
+      <div class="section-kicker">BENCHMARK</div>
+      <h2 id="compare-title">有多轻，看数字</h2>
+      <p class="section-intro">和 Camoufox 内核对比。Camoufox 是 lite-browser 前一版在用的 Firefox 系内核。</p>
+      <div class="table-wrap glass">
+        <table>
+          <thead>
+            <tr><th scope="col">项目</th><th scope="col">Obscura 0.2.8（stealth）</th><th scope="col">Lightpanda 1.0.7</th><th scope="col">Camoufox（对照）</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">安装体积</th><td>142MB</td><td>88MB（单文件）</td><td>内核约 1.3GB，缓存目录 2.6G</td></tr>
+            <tr><th scope="row">空闲常驻内存</th><td>22MB</td><td>16MB</td><td>—</td></tr>
+            <tr><th scope="row">打开 3 个真实页面后</th><td>64–89MB</td><td>44–54MB</td><td>—</td></tr>
+            <tr><th scope="row">Windows 原生</th><td>有</td><td>没有</td><td>有</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">2026-12-10 实测，Apple M3 Pro，playwright-core 连接。「—」表示该项未测。测试脚本与完整数据见 <a href="https://github.com/webkubor/lite-browser/blob/main/docs/rfcs/0004-light-engine-desktop-browser.md">RFC 004</a>。</p>
+    </section>
+
+    <section class="section how-section" id="how" aria-labelledby="how-title">
+      <div class="section-kicker">HOW IT WORKS</div>
+      <h2 id="how-title">档案 → 进程 → 代理，一一对应</h2>
+      <div class="steps">
+        <article class="step glass">
+          <span class="step-no">01</span>
+          <h3>建档案</h3>
+          <p>给档案起个名字，选内核：要交互、要截图用 Obscura；只抓内容用 Lightpanda。</p>
+        </article>
+        <article class="step glass">
+          <span class="step-no">02</span>
+          <h3>绑代理</h3>
+          <p>填一个 http:// 或 socks5h:// 代理。启动前先查出口，时区自动对齐出口所在地；代理不通，档案就不启动。</p>
+        </article>
+        <article class="step glass">
+          <span class="step-no">03</span>
+          <h3>起进程</h3>
+          <p>每个档案一个独立内核进程，流量只走自己的代理槽位，空闲时只占 16–22MB 内存。不用的档案停掉即可。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section limits" id="limits" aria-labelledby="limits-title">
+      <div class="section-kicker">KNOWN LIMITS</div>
+      <h2 id="limits-title">现在是预览版，先把丑话说在前面</h2>
+      <ul class="limit-list">
+        <li><b>安装包未签名。</b>macOS 第一次打开要在 App 上右键选「打开」；Windows 会弹 SmartScreen，点「更多信息」再选「仍要运行」。</li>
+        <li><b>Windows 与 Intel Mac 的安装包还没在真机验收过</b>，目前只有 macOS Apple 芯片真机跑通。</li>
+        <li><b>Obscura 的指纹暂时不能固定</b>（上游问题 <a href="https://github.com/h4ckf0r0day/obscura/issues/1882">h4ckf0r0day/obscura#1882</a>），同一个档案每次启动指纹会变，所以现在的档案还不能当长期账号身份用。</li>
+        <li><b>Windows 上没有 Lightpanda</b>（上游没有原生 Windows 版），界面里这一项会禁用。</li>
+      </ul>
+    </section>
+
+    <section class="section feedback" id="feedback" aria-labelledby="feedback-title">
+      <div class="section-kicker">FEEDBACK</div>
+      <h2 id="feedback-title">用着不对劲，告诉我们</h2>
+      <p class="section-intro">应用内留了反馈入口，装了 App 可以直接在里面发。也可以带上系统版本和复现步骤，到 GitHub Issues 提。</p>
+      <div class="hero-actions">
+        <a class="button secondary" href="https://github.com/webkubor/lite-browser/issues">到 GitHub Issues 反馈 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="section-kicker">FAQ</div>
+      <h2 id="faq-title">常见问题</h2>
+      <div class="faq-list">
+        <details>
+          <summary>macOS 打不开，提示无法验证开发者？</summary>
+          <p>安装包还没有签名。在「lite browser」App 图标上右键，选「打开」，再点「打开」确认即可。只需要第一次这么做。</p>
+        </details>
+        <details>
+          <summary>Windows 弹出 SmartScreen 提示？</summary>
+          <p>同样是未签名导致。点「更多信息」，再选「仍要运行」。NSIS 安装包装在当前用户目录，不需要管理员权限。</p>
+        </details>
+        <details>
+          <summary>指纹能固定吗？能用它养号吗？</summary>
+          <p>还不能。Obscura 的指纹在上游修复 <a href="https://github.com/h4ckf0r0day/obscura/issues/1882">#1882</a> 之前无法固定，同一个档案每次启动指纹都会变。在指纹固定之前，档案不要当长期账号身份用；只在乎内容抓取、不在乎指纹变化的任务现在就能用。</p>
+        </details>
+        <details>
+          <summary>Windows 上能用 Lightpanda 吗？</summary>
+          <p>不能。Lightpanda 没有原生 Windows 版，Windows 上只能用 Obscura，界面里 Lightpanda 这一项会禁用。</p>
+        </details>
+        <details>
+          <summary>代理断了，流量会直连吗？</summary>
+          <p>不会。代理不通时档案直接报错、不启动；两个内核默认都不回落直连。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final-cta glass">
+      <div>
+        <div class="section-kicker">GET LITE BROWSER</div>
+        <h2>少占一点磁盘和内存，从这一版开始。</h2>
+        <p>预览版 · macOS / Windows · 安装包在 GitHub Releases</p>
+      </div>
+      <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">去下载 <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#top">
+      <svg class="blade" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志">
+        <defs><linearGradient id="lb-mark-foot" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+        <path class="blade-short" d="M40 44 L80 78 L128 222 L44 100Z"/>
+        <path fill="url(#lb-mark-foot)" d="M40 44 L98 48 L230 136 L78 86Z"/>
+      </svg>
+      <span>LITE BROWSER</span>
+    </a>
+    <p>轻的桌面指纹浏览器。</p>
+    <div>
+      <a href="https://github.com/webkubor/lite-browser">GitHub 仓库</a>
+      <a href="https://github.com/webkubor/lite-browser/releases">Releases</a>
+      <a href="https://github.com/webkubor/lite-browser/issues">Issues</a>
+      <a href="https://github.com/webkubor/lite-browser/blob/main/docs/rfcs/0004-light-engine-desktop-browser.md">RFC 004</a>
+    </div>
+    <small>© lite-browser contributors</small>
+  </footer>
+  <script src="site-config.js"></script>
+  <script>
+    // 发版后由 site-config.js 回填安装包直链；没有配置时一律落在 Releases 页。
+    (() => {
+      const cfg = window.LITE_BROWSER_RELEASE || {};
+      const base = cfg.releasesPage || "https://github.com/webkubor/lite-browser/releases";
+      const dlBase = cfg.tag ? `https://github.com/webkubor/lite-browser/releases/download/${cfg.tag}` : null;
+      for (const a of document.querySelectorAll("[data-download]")) {
+        const key = a.getAttribute("data-download");
+        const file = dlBase && cfg.downloads && cfg.downloads[key];
+        a.href = file ? `${dlBase}/${file}` : base;
+      }
+    })();
+    // 匿名访问计数：不发 URL、referrer 与任何身份信息；DNT 生效或发送失败时静默跳过。
+    (() => {
+      if (location.origin !== "https://webkubor.github.io" || location.pathname !== "/lite-browser/" ||
+          navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        void fetch("https://api.webkubor.online/v1/analytics/events", {
+          method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+          headers: { "content-type": "application/json" }, signal: controller.signal,
+          body: JSON.stringify({ project: "lite-browser", event_id: crypto.randomUUID(), event: "page_view", properties: {} }),
+        }).catch(() => {}).finally(() => clearTimeout(timeout));
+      } catch { /* 统计绝不影响浏览。 */ }
+    })();
+  </script>
+</body>
+</html>

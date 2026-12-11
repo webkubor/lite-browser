@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lite browser 界面预览（示例数据）</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="lite browser 桌面端界面的静态预览，数据为示例值；实际界面以应用为准。">
+  <!-- 本页复用 desktop/ui/style.css 的样式，结构照 desktop/ui/index.html，用示例数据代替 Tauri 运行时数据；官网截图由此渲染。 -->
+  <link rel="stylesheet" href="preview/desktop-ui.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+<body>
+  <header>
+    <h1>lite browser</h1>
+    <p id="service">服务 <code>http://127.0.0.1:8797</code> · MCP <code>http://127.0.0.1:8797/mcp</code></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>启动档案</h2>
+      <form id="start">
+        <label>档案名
+          <input name="profile" required pattern="[A-Za-z0-9_-]+" placeholder="例如 shop-01">
+        </label>
+        <label>内核
+          <select name="kind">
+            <option value="obscura">Obscura（可交互、可截图）</option>
+            <option value="lightpanda">Lightpanda（只读、最轻）</option>
+          </select>
+        </label>
+        <label>代理
+          <input name="proxy" placeholder="http://user:pass@host:port 或 socks5h://…，可留空">
+        </label>
+        <label>时区
+          <input name="timezone" placeholder="留空则按代理出口自动设置">
+        </label>
+        <button type="submit">启动</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section>
+      <h2>运行中的档案</h2>
+      <table>
+        <thead>
+          <tr><th>档案</th><th>内核</th><th>出口</th><th>时区</th><th>CDP 地址</th><th>内存</th><th></th></tr>
+        </thead>
+        <tbody id="engines">
+          <tr>
+            <td>demo-shop-01</td>
+            <td>obscura</td>
+            <td>SG</td>
+            <td>Asia/Singapore</td>
+            <td><code>http://127.0.0.1:9222</code></td>
+            <td>22 MB</td>
+            <td><button type="button">停止</button></td>
+          </tr>
+          <tr>
+            <td>demo-news-02</td>
+            <td>lightpanda</td>
+            <td>US</td>
+            <td>America/New_York</td>
+            <td><code>http://127.0.0.1:9223</code></td>
+            <td>16 MB</td>
+            <td><button type="button">停止</button></td>
+          </tr>
+          <tr class="dead">
+            <td>demo-old-03</td>
+            <td>obscura</td>
+            <td title="直连">直连</td>
+            <td>宿主</td>
+            <td><code>http://127.0.0.1:9224</code></td>
+            <td>已退出</td>
+            <td><button type="button">停止</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
