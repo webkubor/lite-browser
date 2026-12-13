@@ -1,0 +1,70 @@
+{
+  "title": "lite browser 标识 · 定稿",
+  "projects": [
+    {
+      "id": "final",
+      "name": "定稿 折刃·冷锋靛",
+      "asset": "r8/c5-cold-indigo.svg",
+      "darkAsset": "r8/c5-cold-indigo-dark.svg",
+      "oldAsset": "old/icon-placeholder.svg",
+      "iconAsset": null,
+      "tokens": {
+        "primary": "#312E81",
+        "accent": "#2563EB",
+        "onLight": "#312E81",
+        "onDark": "#4338CA",
+        "background": "transparent"
+      },
+      "tokenSources": {
+        "primary": "本次建议：短刃打底色",
+        "accent": "本次建议：长刃渐变 #22D3EE→#2563EB",
+        "onLight": "同主色",
+        "onDark": "本次建议：深底版短刃提亮为 #6366F1",
+        "background": "透明画布"
+      },
+      "rationale": [
+        "折刃（已定形态）：深夜蓝打底 + 青到电光蓝亮面，明暗反差最大，最冷最利。"
+      ],
+      "userDecisions": [
+        "2026-12-10 用户原话「2 我喜欢2」：在 A 只剩标签 / B 雨燕尾 / C 错位圆 / D 卸壳 四个形态中选了第 2 个 B 雨燕尾；锁定形态文件 assets/b-swift-fork.svg sha256 296a04bb…",
+        "2026-12-10 用户原话「不是很圆润，为啥又粗有细，颜色有点单一没有亮点和层次」：第 1 轮配色未通过。",
+        "2026-12-10 用户原话「3，但是形态不够酷」：配色选极光（#4F46E5 打底、#2ED3C6→#0BA2C4 亮面）；形态重开。",
+        "2026-12-10 用户原话「不是这个质感的风格，我喜欢犀利，耐看」：否掉圆头光泽管状质感，改平面、直边、尖角。",
+        "2026-12-10 用户原话「1可以颜色还可以优化」：形态定为 1 折刃（r7/a-fold.svg sha256 d751ae2e…）；配色重开。",
+        "2026-12-10 用户原话「2b 冷锋·靛」：配色定稿。"
+      ],
+      "recommendations": [],
+      "sourceFiles": [
+        {
+          "path": "old/icon-placeholder.svg",
+          "label": "现用占位图（desktop/icon.svg），未经设计流程"
+        }
+      ],
+      "reviewProgress": {
+        "workflow": "brand",
+        "include": [
+          "audit",
+          "shape",
+          "color",
+          "texture",
+          "style",
+          "application",
+          "release"
+        ],
+        "current": "application",
+        "notes": {
+          "audit": "现用图是临时占位（地球+小圆点）；桌面界面绿色 #2f6f4e 是前次临时值，未经确认，不作约束。",
+          "shape": "形态重开：圆头管状→平面直边刀刃。第 5 轮四稿盲审只有折刃过关，第 6 轮在折刃上做开缝、折面两个变化。 第 7 轮：折刃加宽刀尖、出深底版；新增水平镜像「前掠」避开指针模板。",
+          "color": "形态锁定折刃，同条件比较四组配色，每组含深底版。",
+          "application": "已派生 macOS/Windows 图标并合入 lite-browser main（4a832fb）；Dock 实测显示新图标。"
+        },
+        "decision": null,
+        "evidence": {
+          "application": {
+            "image": "screenshots/dock-actual-crop.png"
+          }
+        }
+      }
+    }
+  ]
+}

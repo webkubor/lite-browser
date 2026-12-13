@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="lite browser 标志：翼尖上扬">
+  <title>lite browser 标志：翼尖上扬</title>
+  <defs>
+    <linearGradient id="lb4-b-u" x1="40" y1="40" x2="140" y2="220" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient>
+    <linearGradient id="lb4-b-l" x1="40" y1="40" x2="230" y2="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="0.35" stop-color="#6EF0DC"/><stop offset="1" stop-color="#0BA2C4"/></linearGradient>
+  </defs>
+  <path d="M128 214Q112 136 66 80Q54 64 76 70Q140 92 182 124Q206 140 226 112" fill="none" stroke="url(#lb4-b-u)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M86 74Q140 92 182 124Q206 140 226 112" fill="none" stroke="url(#lb4-b-l)" stroke-width="32" stroke-linecap="round"/>
+  <path d="M94 68Q138 84 176 112" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+</svg>

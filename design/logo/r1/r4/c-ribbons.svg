@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="lite browser 标志：极光双翼">
+  <title>lite browser 标志：极光双翼</title>
+  <defs>
+    <linearGradient id="lb4-c-u" x1="40" y1="40" x2="140" y2="220" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient>
+    <linearGradient id="lb4-c-l" x1="40" y1="40" x2="230" y2="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="0.35" stop-color="#6EF0DC"/><stop offset="1" stop-color="#0BA2C4"/></linearGradient>
+  </defs>
+  <path d="M120 216Q104 140 60 86Q48 70 70 74Q144 92 206 146" fill="none" stroke="url(#lb4-c-u)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 76Q144 92 206 146" fill="none" stroke="url(#lb4-c-l)" stroke-width="28" stroke-linecap="round"/>
+  <path d="M88 34Q160 46 228 92" fill="none" stroke="url(#lb4-c-l)" stroke-width="22" stroke-linecap="round"/>
+</svg>

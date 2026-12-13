@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="lite browser 标志：极光">
+  <title>lite browser 标志：极光</title>
+  <defs>
+    <linearGradient id="lb3-v4-u" x1="70" y1="66" x2="136" y2="206" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient>
+    <linearGradient id="lb3-v4-l" x1="70" y1="66" x2="210" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3B8EEA"/><stop offset="0.35" stop-color="#6EF0DC"/><stop offset="1" stop-color="#0BA2C4"/></linearGradient>
+  </defs>
+  <path d="M136 206Q118 132 74 78Q62 62 82 68Q148 90 210 140" fill="none" stroke="url(#lb3-v4-u)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M88 70Q148 90 210 140" fill="none" stroke="url(#lb3-v4-l)" stroke-width="36" stroke-linecap="round"/>
+  <path d="M92 66Q146 84 196 124" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+</svg>

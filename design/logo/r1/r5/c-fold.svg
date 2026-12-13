@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="lite browser 标志：折刃">
+  <title>lite browser 标志：折刃</title>
+  <defs><linearGradient id="lb5-c" x1="40" y1="60" x2="230" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2ED3C6"/><stop offset="1" stop-color="#0BA2C4"/></linearGradient></defs>
+  <path fill="#4F46E5" d="M40 44 L76 81 L128 222 L48 96Z"/>
+  <path fill="url(#lb5-c)" d="M40 44 L95 52 L230 136 L80 82Z"/>
+</svg>
