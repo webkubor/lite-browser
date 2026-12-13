@@ -89,6 +89,7 @@ App 内「关于」对话框可手动检查更新；启动后也会静默检查�
 
    脚本按命名约定从 `desktop/dist-local/updater/` 读各平台产物和同名 `.sig` 填 `signature`，产物 URL 指向 Release 下载地址；缺哪个平台的产物就跳过哪个，产物和 `.sig` 必须成对出现。
 5. 发布 Release 之后，把生成的 `latest.json` 提交到仓库 `updater/latest.json` 并推到 `main`，已装用户就能收到更新。先发 Release 再推 `main`，避免 App 拉到清单却下载不到包。
+6. 推完跑 `bash desktop/scripts/verify-live-update.sh`：按线上清单逐平台下载安装包，用 `tauri.conf.json` 里的公钥验签（验签程序首次运行时自动编译）。各平台都输出 `VALID` 才算更新通道是通的；脚本会把全部安装包下载一遍，第一次跑要几分钟。
 
 私钥别名 `secret://cli/tauri/lite-browser-updater`（对应公钥 `…updater.pub`，已写进 `tauri.conf.json`）。丢了私钥等于丢掉既有用户的更新通道，只存在本机凭据库里，不要写进任何文件或日志。
 
