@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@azure/msal-node": "^7.2.3",
-    "@webkubor/agent-kit": "github:webkubor/agent-kit",
+    "@webkubor/agent-kit": "github:webkubor/agent-kit#v0.2.0",
     "camoufox": "0.5.9",
     "device-passport": "workspace:*",
     "mailcase": "workspace:*",

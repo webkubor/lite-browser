@@ -6,7 +6,7 @@
       "name": "lite-browser",
       "dependencies": {
         "@azure/msal-node": "^7.2.3",
-        "@webkubor/agent-kit": "github:webkubor/agent-kit",
+        "@webkubor/agent-kit": "github:webkubor/agent-kit#v0.2.0",
         "camoufox": "0.5.9",
         "device-passport": "workspace:*",
         "mailcase": "workspace:*",
@@ -221,7 +221,7 @@
 
     "@typescript/typescript6": ["@typescript/typescript6@6.0.2", "", { "dependencies": { "@typescript/old": "npm:typescript@^6" }, "bin": { "tsc6": "bin/tsc6" } }, "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w=="],
 
-    "@webkubor/agent-kit": ["@webkubor/agent-kit@github:webkubor/agent-kit#17b881c", { "hasInstallScript": true }, "webkubor-agent-kit-17b881c", "sha512-7vupHHtDtv+Kjp9drGtNlOwhBHSuRYcyHkhDXZUbnQox8yfJDwlciKEPn5bcZpAj58xeCrzI/BPF8CAcCi5f7A=="],
+    "@webkubor/agent-kit": ["@webkubor/agent-kit@github:webkubor/agent-kit#905f4a8", {}, "webkubor-agent-kit-905f4a8", "sha512-FnYp03rAZ0axyFhYb57++MkX+cRG9PyjimfL3r1ND6uJtoVF6+eN4AzIXQE9m+AR519ay/0UodJai9Kuc/MnHw=="],
 
     "@zone-eu/mailsplit": ["@zone-eu/mailsplit@5.4.31", "", { "dependencies": { "libbase64": "1.4.1", "libmime": "5.6.5", "libqp": "3.0.2" } }, "sha512-P031SeyobwXE/aZf1f/hN9RZm/t8ZSibCUYA7Us6Fory4b1p5HxNEA08YcfTynkPnvJ3nFjMFguwSp30TXc4Tw=="],
 

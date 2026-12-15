@@ -7,7 +7,13 @@ import { join } from 'node:path';
 import type { AgentSessionRecord } from './types.js';
 import { STATE_ROOT } from './paths.js';
 import { BASE_PORT } from './constants.js';
-import { detectLocalAgents } from '@webkubor/agent-kit/detect';
+import {
+  detectLocalAgents,
+  detectLocalBrowsers,
+  detectLocalEnvironment,
+  resolveLocalBrowser,
+  savePreferredBrowser,
+} from '@webkubor/agent-kit/detect';
 import { getRuntime } from '@webkubor/agent-kit/ui';
 
 const CONFIG_DIR = STATE_ROOT;
@@ -26,6 +32,22 @@ export class SessionRegistry {
 
   static detectInstalledAgents() {
     return detectLocalAgents().filter((a) => a.installed);
+  }
+
+  static detectInstalledBrowsers() {
+    return detectLocalBrowsers().filter((b) => b.installed);
+  }
+
+  static detectEnvironment(interactive = false) {
+    return detectLocalEnvironment({ browserSelection: { interactive, requireCdp: true } });
+  }
+
+  static resolveBrowser(preferredId?: string | null, interactive = false) {
+    return resolveLocalBrowser(detectLocalBrowsers(), { preferredId, interactive, requireCdp: true });
+  }
+
+  static savePreferredBrowser(browserId: string) {
+    return savePreferredBrowser(browserId);
   }
 
   /**
