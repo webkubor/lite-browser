@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import type { AgentSessionRecord } from './types.js';
 import { STATE_ROOT } from './paths.js';
 import { BASE_PORT } from './constants.js';
+import { detectLocalAgents } from '@webkubor/agent-kit/detect';
+import { getRuntime } from '@webkubor/agent-kit/ui';
 
 const CONFIG_DIR = STATE_ROOT;
 const REGISTRY_FILE = join(CONFIG_DIR, 'session-registry.json');
@@ -22,12 +24,17 @@ export class SessionRegistry {
     }
   }
 
+  static detectInstalledAgents() {
+    return detectLocalAgents().filter((a) => a.installed);
+  }
+
   /**
    * 自动探测当前调用者身份
    */
   static detectCurrentAgent(explicit?: string): string {
     if (explicit && explicit.trim()) {
-      return explicit.trim().toLowerCase();
+      const norm = explicit.trim().toLowerCase();
+      return getRuntime(norm)?.id ?? norm;
     }
 
     const env = process.env;
