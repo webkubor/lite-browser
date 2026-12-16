@@ -32,7 +32,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header">
+  <div class="floating-corner">
     <a class="brand" href="#top" aria-label="lite browser 首页">
       <svg class="blade" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志">
         <defs><linearGradient id="lb-mark-nav" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
@@ -41,45 +41,32 @@
       </svg>
       <span>LITE BROWSER</span>
     </a>
-    <nav aria-label="主导航">
-      <a href="#problem">解决的问题</a>
-      <a href="#features">能力</a>
-      <a href="#compare">对比</a>
-      <a href="#how">工作方式</a>
-      <a href="#limits">当前限制</a>
-      <a href="#faq">FAQ</a>
-      <a class="nav-cta" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">下载 <span aria-hidden="true">↓</span></a>
-    </nav>
-  </header>
+    <a class="nav-cta" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">Releases ↓</a>
+  </div>
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <svg class="blade blade-hero" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志，两片直边刀刃在尖顶咬合">
-        <defs><linearGradient id="lb-mark-hero" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
-        <path class="blade-short" d="M40 44 L80 78 L128 222 L44 100Z"/>
-        <path fill="url(#lb-mark-hero)" d="M40 44 L98 48 L230 136 L78 86Z"/>
-      </svg>
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> 预览版 · MACOS / WINDOWS · 默认不带 CHROMIUM</p>
       <h1 id="hero-title">轻的桌面<span class="grad">指纹浏览器</span></h1>
-      <p class="hero-lede">一个档案一个进程一个代理，时区跟随代理出口。空闲档案实测只占 <span class="nowrap">16–22MB</span> 内存，代理不通就不启动，不让流量偷偷直连。</p>
+      <p class="hero-lede">一个档案一个进程一个代理，默认不带 Chromium，空闲只占 16–22MB 内存。</p>
       <div class="hero-actions">
-        <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="macos-arm64">下载 macOS 版（Apple 芯片）<span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="https://github.com/webkubor/lite-browser/releases" data-download="windows-nsis">下载 Windows 版（x64）</a>
-        <a class="button ghost" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">查看全部版本 <span aria-hidden="true">↗</span></a>
+        <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="macos-arm64">下载桌面端（macOS / Windows）<span aria-hidden="true">↓</span></a>
       </div>
-      <p class="hero-meta"><a href="https://github.com/webkubor/lite-browser/releases" data-download="macos-intel">Intel Mac 版</a>和 <a href="https://github.com/webkubor/lite-browser/releases" data-download="windows-msi">Windows .msi</a>也可直接下载 · 安装包未签名，首次打开的提示见<a class="nowrap" href="#limits">当前限制</a></p>
     </section>
 
-    <section class="preview-section" aria-label="界面预览">
+    <section class="preview-section" aria-label="界面与内核交互预览">
+      <div class="kernel-switch" role="tablist" aria-label="切换轻内核">
+        <button type="button" class="kernel-tab is-active" data-kernel="obscura">Obscura · 142MB（可交互/截图）</button>
+        <button type="button" class="kernel-tab" data-kernel="lightpanda">Lightpanda · 88MB（纯只读极轻）</button>
+      </div>
+      <p class="kernel-live" id="kernel-live">当前档案：US-West-01 · 内存 22MB · 出口 104.28.xx.xx · 时区 America/Los_Angeles · 代理断开即阻断直连</p>
       <figure class="preview-frame">
         <a href="preview.html" aria-label="查看界面预览原图">
           <img src="assets/ui-preview.png" alt="lite browser 界面预览：左侧是启动档案的表单（档案名、内核、代理、时区），右侧表格列出运行中档案的出口、时区、CDP 地址与内存占用" width="1080" height="720" fetchpriority="high">
         </a>
-        <figcaption>界面预览（示例数据），实际界面以应用为准</figcaption>
+        <figcaption>点击右上角预览原图，支持 macOS 与 Windows</figcaption>
       </figure>
     </section>
 
     <section class="problem section" id="problem" aria-labelledby="problem-title">
-      <div class="section-kicker">THE PROBLEM</div>
       <div class="problem-grid">
         <h2 id="problem-title">指纹浏览器，<br>不该先付 1.3GB。</h2>
         <div>
@@ -254,6 +241,19 @@
         }).catch(() => {}).finally(() => clearTimeout(timeout));
       } catch { /* 统计绝不影响浏览。 */ }
     })();
+  </script>
+  <script>
+    const kernels = {
+      obscura: '当前档案：US-West-01 · 内存 22MB · 出口 104.28.xx.xx · 时区 America/Los_Angeles · 代理断开即阻断直连',
+      lightpanda: '当前档案：JP-Tokyo-02 · 内存 16MB · 出口 133.242.xx.xx · 时区 Asia/Tokyo · 88MB 单文件极速只读'
+    };
+    const liveEl = document.getElementById('kernel-live');
+    document.querySelectorAll('.kernel-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.kernel-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (liveEl) liveEl.textContent = kernels[btn.dataset.kernel] || kernels.obscura;
+      });
+    });
   </script>
 </body>
 </html>
