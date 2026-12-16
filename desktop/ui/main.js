@@ -252,4 +252,10 @@ async function renderReceipts() {
 loadService().catch((e) => { $('service').textContent = String(e); });
 window.__TAURI__.app.getVersion().then((v) => { $('about-version').textContent = `v${v}`; }).catch(() => {});
 refresh();
-setInterval(refresh, 3000);
+let refreshing = false;
+setInterval(async () => {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try { await refresh(); } finally { refreshing = false; }
+}, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
