@@ -41,8 +41,9 @@
       </svg>
       <span>LITE BROWSER</span>
     </a>
-    <a class="nav-cta" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">Releases ↓</a>
+    <a class="corner-link" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">Releases ↓</a>
   </div>
+
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <h1 id="hero-title">轻的桌面<span class="grad">指纹浏览器</span></h1>
@@ -50,153 +51,113 @@
       <div class="hero-actions">
         <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="macos-arm64">下载桌面端（macOS / Windows）<span aria-hidden="true">↓</span></a>
       </div>
-    </section>
 
-    <section class="preview-section" aria-label="界面与内核交互预览">
-      <div class="kernel-switch" role="tablist" aria-label="切换轻内核">
-        <button type="button" class="kernel-tab is-active" data-kernel="obscura">Obscura · 142MB（可交互/截图）</button>
-        <button type="button" class="kernel-tab" data-kernel="lightpanda">Lightpanda · 88MB（纯只读极轻）</button>
-      </div>
-      <p class="kernel-live" id="kernel-live">当前档案：US-West-01 · 内存 22MB · 出口 104.28.xx.xx · 时区 America/Los_Angeles · 代理断开即阻断直连</p>
-      <figure class="preview-frame">
-        <a href="preview.html" aria-label="查看界面预览原图">
-          <img src="assets/ui-preview.png" alt="lite browser 界面预览：左侧是启动档案的表单（档案名、内核、代理、时区），右侧表格列出运行中档案的出口、时区、CDP 地址与内存占用" width="1080" height="720" fetchpriority="high">
-        </a>
-        <figcaption>点击右上角预览原图，支持 macOS 与 Windows</figcaption>
-      </figure>
-    </section>
+      <div class="lb-workbench" aria-label="lite browser 交互式工作台预览">
+        <div class="lb-bar">
+          <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="lb-bar-title">lite browser · 127.0.0.1:8797/mcp</span>
+          <a class="lb-preview-link" href="preview.html">查看原图 ↗</a>
+        </div>
 
-    <section class="problem section" id="problem" aria-labelledby="problem-title">
-      <div class="problem-grid">
-        <h2 id="problem-title">指纹浏览器，<br>不该先付 1.3GB。</h2>
-        <div>
-          <p>要做指纹隔离，常见路线是带一套完整 Chromium，或者用 Firefox 系的 Camoufox——后者光是内核就约 1.3GB，缓存目录 2.6G，还没开始开档案，磁盘就先满了。</p>
-          <p>lite browser 换了思路：默认不带 Chromium，按档案选轻内核——Obscura 能交互、能截图，装完 142MB；Lightpanda 只读、最轻，88MB 单文件。空闲档案各占 22MB / 16MB 内存，多开几个档案，内存也不再是第一位成本。</p>
+        <div class="lb-grid">
+          <form class="lb-form" id="lb-sim-form">
+            <h2>启动档案</h2>
+            <label>
+              <span>档案名</span>
+              <input id="sim-name" type="text" value="us-shop-01" maxlength="24">
+            </label>
+            <div class="lb-field">
+              <span>轻内核</span>
+              <div class="seg-group" role="tablist" aria-label="选择内核">
+                <button type="button" class="seg-btn is-active" data-engine="obscura">Obscura · 142MB</button>
+                <button type="button" class="seg-btn" data-engine="lightpanda">Lightpanda · 88MB</button>
+              </div>
+            </div>
+            <label>
+              <span>出口代理</span>
+              <select id="sim-proxy">
+                <option value="us">socks5h://us-west.proxy:1080</option>
+                <option value="jp">http://jp-tokyo.proxy:8080</option>
+                <option value="bad">socks5h://unreachable.proxy:9999</option>
+              </select>
+            </label>
+            <button type="submit" class="lb-launch-btn">校验出口并启动</button>
+            <p class="lb-sim-msg" id="lb-sim-msg" role="status" aria-live="polite">代理出口正常 · 时区已自动对齐出口所在地</p>
+          </form>
+
+          <div class="lb-processes">
+            <div class="lb-proc-head">
+              <h2>运行中档案</h2>
+              <span id="lb-total-ram">总常驻 38MB</span>
+            </div>
+            <div class="lb-proc-list" id="lb-proc-list"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section features" id="features" aria-labelledby="features-title">
-      <div class="section-kicker">CAPABILITIES</div>
-      <h2 id="features-title">三件事，做好就够</h2>
-      <div class="cap-grid">
-        <article class="glass">
-          <span class="cap-icon" aria-hidden="true">⚡</span>
-          <h3>轻内核，不带 Chromium</h3>
-          <p>Obscura 负责登录态操作、截图这类交互任务；Lightpanda 负责抓取和读正文。两个内核加起来 230MB，空闲常驻各占 16–22MB。</p>
-        </article>
-        <article class="glass">
-          <span class="cap-icon" aria-hidden="true">⇄</span>
-          <h3>一个档案，一个代理</h3>
-          <p>档案和进程、代理一一对应。启动前先经代理查一次出口，把时区对齐到出口所在地；代理不通就报错，不回落直连。</p>
-        </article>
-        <article class="glass">
-          <span class="cap-icon" aria-hidden="true">⌘</span>
-          <h3>本地服务，Agent 可接入</h3>
-          <p>应用启动时在 127.0.0.1:8797 起一个 lite-browser 服务，MCP 入口是 /mcp，脚本和 Agent 可以直接调用。</p>
-        </article>
+    <section class="section compare-section" id="compare" aria-labelledby="compare-title">
+      <div class="compare-head">
+        <h2 id="compare-title">指纹浏览器，不该先付 1.3GB。</h2>
+        <p>传统方案为了指纹隔离直接打包整套 Chromium 或 Firefox 内核；lite browser 只装 88–142MB 轻内核，本地留出 `/mcp` 给 Agent 直接接入。</p>
       </div>
+
+      <div class="bench-bars" aria-label="安装包体积对比">
+        <div class="bench-row">
+          <span class="bench-name">Lightpanda 1.0.7</span>
+          <div class="bench-track"><div class="bench-fill is-cyan" style="width: 7%"></div></div>
+          <span class="bench-val">88MB · 空闲 16MB</span>
+        </div>
+        <div class="bench-row">
+          <span class="bench-name">Obscura 0.2.8</span>
+          <div class="bench-track"><div class="bench-fill is-indigo" style="width: 11%"></div></div>
+          <span class="bench-val">142MB · 空闲 22MB</span>
+        </div>
+        <div class="bench-row">
+          <span class="bench-name">Camoufox 对照</span>
+          <div class="bench-track"><div class="bench-fill is-muted" style="width: 100%"></div></div>
+          <span class="bench-val">约 1.3GB（缓存 2.6GB）</span>
+        </div>
+      </div>
+      <p class="table-note">2026-12-10 实测，Apple M3 Pro，playwright-core 连接。详细数据见 <a href="https://github.com/webkubor/lite-browser/blob/main/docs/rfcs/0004-light-engine-desktop-browser.md">RFC 004</a>。</p>
     </section>
 
-    <section class="section compare" id="compare" aria-labelledby="compare-title">
-      <div class="section-kicker">BENCHMARK</div>
-      <h2 id="compare-title">有多轻，看数字</h2>
-      <p class="section-intro">和 Camoufox 内核对比。Camoufox 是 lite-browser 前一版在用的 Firefox 系内核。</p>
-      <div class="table-wrap glass">
-        <table>
-          <thead>
-            <tr><th scope="col">项目</th><th scope="col">Obscura 0.2.8（stealth）</th><th scope="col">Lightpanda 1.0.7</th><th scope="col">Camoufox（对照）</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">安装体积</th><td>142MB</td><td>88MB（单文件）</td><td>内核约 1.3GB，缓存目录 2.6G</td></tr>
-            <tr><th scope="row">空闲常驻内存</th><td>22MB</td><td>16MB</td><td>—</td></tr>
-            <tr><th scope="row">打开 3 个真实页面后</th><td>64–89MB</td><td>44–54MB</td><td>—</td></tr>
-            <tr><th scope="row">Windows 原生</th><td>有</td><td>没有</td><td>有</td></tr>
-          </tbody>
-        </table>
+    <section class="section closing-split" id="limits" aria-labelledby="limits-title">
+      <div class="limits-col">
+        <h2 id="limits-title">当前预览版边界</h2>
+        <ul class="clean-list">
+          <li><strong>安装包未签名：</strong>macOS 首次右键选「打开」，Windows SmartScreen 点「更多信息 → 仍要运行」。</li>
+          <li><strong>真机覆盖：</strong>目前仅 macOS Apple 芯片真机跑通，Windows 与 Intel Mac 待验收。</li>
+          <li><strong>指纹固定：</strong>受上游 <a href="https://github.com/h4ckf0r0day/obscura/issues/1882">obscura#1882</a> 影响，同一档案每次启动指纹会变，暂不适合长期养号。</li>
+          <li><strong>Windows 无 Lightpanda：</strong>上游无原生 Windows 版，界面会自动禁用该项。</li>
+        </ul>
       </div>
-      <p class="table-note">2026-12-10 实测，Apple M3 Pro，playwright-core 连接。「—」表示该项未测。测试脚本与完整数据见 <a href="https://github.com/webkubor/lite-browser/blob/main/docs/rfcs/0004-light-engine-desktop-browser.md">RFC 004</a>。</p>
-    </section>
 
-    <section class="section how-section" id="how" aria-labelledby="how-title">
-      <div class="section-kicker">HOW IT WORKS</div>
-      <h2 id="how-title">档案 → 进程 → 代理，一一对应</h2>
-      <div class="steps">
-        <article class="step glass">
-          <span class="step-no">01</span>
-          <h3>建档案</h3>
-          <p>给档案起个名字，选内核：要交互、要截图用 Obscura；只抓内容用 Lightpanda。</p>
-        </article>
-        <article class="step glass">
-          <span class="step-no">02</span>
-          <h3>绑代理</h3>
-          <p>填一个 http:// 或 socks5h:// 代理。启动前先查出口，时区自动对齐出口所在地；代理不通，档案就不启动。</p>
-        </article>
-        <article class="step glass">
-          <span class="step-no">03</span>
-          <h3>起进程</h3>
-          <p>每个档案一个独立内核进程，流量只走自己的代理槽位，空闲时只占 16–22MB 内存。不用的档案停掉即可。</p>
-        </article>
+      <div class="faq-col" id="faq">
+        <h2>常见问题</h2>
+        <div class="faq-list">
+          <details>
+            <summary>代理断了，流量会偷偷直连吗？</summary>
+            <p>不会。启动前先经代理探测出口 IP，代理不通直接报错且不启动进程，两个内核均不回落直连。</p>
+          </details>
+          <details>
+            <summary>Obscura 和 Lightpanda 怎么选？</summary>
+            <p>需要登录态操作、页面截图或交互选 Obscura（142MB）；只需高并发抓网页正文选 Lightpanda（88MB 单文件）。</p>
+          </details>
+          <details>
+            <summary>Agent 如何接入本地服务？</summary>
+            <p>应用启动后会在 <code>127.0.0.1:8797</code> 暴露标准 <code>/mcp</code> 服务入口，可直接连入 Claude Code、Codex 或自定义脚本。</p>
+          </details>
+          <details>
+            <summary>怎么下载 Intel Mac 或 Windows 安装包？</summary>
+            <p>前往 <a href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">GitHub Releases</a> 选择对应平台的 <code>.dmg</code>、<code>.exe</code> 或 <code>.msi</code>，遇到问题可在 <a href="https://github.com/webkubor/lite-browser/issues">Issues</a> 反馈。</p>
+          </details>
+        </div>
       </div>
-    </section>
-
-    <section class="section limits" id="limits" aria-labelledby="limits-title">
-      <div class="section-kicker">KNOWN LIMITS</div>
-      <h2 id="limits-title">现在是预览版，先把丑话说在前面</h2>
-      <ul class="limit-list">
-        <li><b>安装包未签名。</b>macOS 第一次打开要在 App 上右键选「打开」；Windows 会弹 SmartScreen，点「更多信息」再选「仍要运行」。</li>
-        <li><b>Windows 与 Intel Mac 的安装包还没在真机验收过</b>，目前只有 macOS Apple 芯片真机跑通。</li>
-        <li><b>Obscura 的指纹暂时不能固定</b>（上游问题 <a href="https://github.com/h4ckf0r0day/obscura/issues/1882">h4ckf0r0day/obscura#1882</a>），同一个档案每次启动指纹会变，所以现在的档案还不能当长期账号身份用。</li>
-        <li><b>Windows 上没有 Lightpanda</b>（上游没有原生 Windows 版），界面里这一项会禁用。</li>
-      </ul>
-    </section>
-
-    <section class="section feedback" id="feedback" aria-labelledby="feedback-title">
-      <div class="section-kicker">FEEDBACK</div>
-      <h2 id="feedback-title">用着不对劲，告诉我们</h2>
-      <p class="section-intro">应用内留了反馈入口，装了 App 可以直接在里面发。也可以带上系统版本和复现步骤，到 GitHub Issues 提。</p>
-      <div class="hero-actions">
-        <a class="button secondary" href="https://github.com/webkubor/lite-browser/issues">到 GitHub Issues 反馈 <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-
-    <section class="section faq-section" id="faq" aria-labelledby="faq-title">
-      <div class="section-kicker">FAQ</div>
-      <h2 id="faq-title">常见问题</h2>
-      <div class="faq-list">
-        <details>
-          <summary>macOS 打不开，提示无法验证开发者？</summary>
-          <p>安装包还没有签名。在「lite browser」App 图标上右键，选「打开」，再点「打开」确认即可。只需要第一次这么做。</p>
-        </details>
-        <details>
-          <summary>Windows 弹出 SmartScreen 提示？</summary>
-          <p>同样是未签名导致。点「更多信息」，再选「仍要运行」。NSIS 安装包装在当前用户目录，不需要管理员权限。</p>
-        </details>
-        <details>
-          <summary>指纹能固定吗？能用它养号吗？</summary>
-          <p>还不能。Obscura 的指纹在上游修复 <a href="https://github.com/h4ckf0r0day/obscura/issues/1882">#1882</a> 之前无法固定，同一个档案每次启动指纹都会变。在指纹固定之前，档案不要当长期账号身份用；只在乎内容抓取、不在乎指纹变化的任务现在就能用。</p>
-        </details>
-        <details>
-          <summary>Windows 上能用 Lightpanda 吗？</summary>
-          <p>不能。Lightpanda 没有原生 Windows 版，Windows 上只能用 Obscura，界面里 Lightpanda 这一项会禁用。</p>
-        </details>
-        <details>
-          <summary>代理断了，流量会直连吗？</summary>
-          <p>不会。代理不通时档案直接报错、不启动；两个内核默认都不回落直连。</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="final-cta glass">
-      <div>
-        <div class="section-kicker">GET LITE BROWSER</div>
-        <h2>少占一点磁盘和内存，从这一版开始。</h2>
-        <p>预览版 · macOS / Windows · 安装包在 GitHub Releases</p>
-      </div>
-      <a class="button primary" href="https://github.com/webkubor/lite-browser/releases" data-download="__releases__">去下载 <span aria-hidden="true">↗</span></a>
     </section>
   </main>
-  <footer>
+
+  <footer class="footer">
     <a class="brand" href="#top">
       <svg class="blade" viewBox="0 0 256 256" role="img" aria-label="lite browser 折刃标志">
         <defs><linearGradient id="lb-mark-foot" x1="40" y1="44" x2="230" y2="136" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
@@ -205,18 +166,16 @@
       </svg>
       <span>LITE BROWSER</span>
     </a>
-    <p>轻的桌面指纹浏览器。</p>
-    <div>
+    <div class="footer-links">
       <a href="https://github.com/webkubor/lite-browser">GitHub 仓库</a>
       <a href="https://github.com/webkubor/lite-browser/releases">Releases</a>
       <a href="https://github.com/webkubor/lite-browser/issues">Issues</a>
       <a href="https://github.com/webkubor/lite-browser/blob/main/docs/rfcs/0004-light-engine-desktop-browser.md">RFC 004</a>
     </div>
-    <small>© lite-browser contributors</small>
   </footer>
+
   <script src="site-config.js"></script>
   <script>
-    // 发版后由 site-config.js 回填安装包直链；没有配置时一律落在 Releases 页。
     (() => {
       const cfg = window.LITE_BROWSER_RELEASE || {};
       const base = cfg.releasesPage || "https://github.com/webkubor/lite-browser/releases";
@@ -227,33 +186,77 @@
         a.href = file ? `${dlBase}/${file}` : base;
       }
     })();
-    // 匿名访问计数：不发 URL、referrer 与任何身份信息；DNT 生效或发送失败时静默跳过。
+
     (() => {
-      if (location.origin !== "https://webkubor.github.io" || location.pathname !== "/lite-browser/" ||
-          navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5000);
-        void fetch("https://api.webkubor.online/v1/analytics/events", {
-          method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
-          headers: { "content-type": "application/json" }, signal: controller.signal,
-          body: JSON.stringify({ project: "lite-browser", event_id: crypto.randomUUID(), event: "page_view", properties: {} }),
-        }).catch(() => {}).finally(() => clearTimeout(timeout));
-      } catch { /* 统计绝不影响浏览。 */ }
-    })();
-  </script>
-  <script>
-    const kernels = {
-      obscura: '当前档案：US-West-01 · 内存 22MB · 出口 104.28.xx.xx · 时区 America/Los_Angeles · 代理断开即阻断直连',
-      lightpanda: '当前档案：JP-Tokyo-02 · 内存 16MB · 出口 133.242.xx.xx · 时区 Asia/Tokyo · 88MB 单文件极速只读'
-    };
-    const liveEl = document.getElementById('kernel-live');
-    document.querySelectorAll('.kernel-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.kernel-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
-        if (liveEl) liveEl.textContent = kernels[btn.dataset.kernel] || kernels.obscura;
+      const procs = [
+        { name: 'us-west-01', engine: 'Obscura', ip: '104.28.14.92', tz: 'America/Los_Angeles', cdp: ':9221', ram: 22 },
+        { name: 'jp-crawl-02', engine: 'Lightpanda', ip: '133.242.81.19', tz: 'Asia/Tokyo', cdp: ':9222', ram: 16 },
+      ];
+      let selectedEngine = 'obscura';
+      const proxyMap = {
+        us: { ip: '104.28.88.14', tz: 'America/Los_Angeles' },
+        jp: { ip: '133.242.19.7', tz: 'Asia/Tokyo' },
+      };
+
+      const listEl = document.getElementById('lb-proc-list');
+      const ramEl = document.getElementById('lb-total-ram');
+      const msgEl = document.getElementById('lb-sim-msg');
+      const form = document.getElementById('lb-sim-form');
+      const nameInput = document.getElementById('sim-name');
+      const proxySelect = document.getElementById('sim-proxy');
+
+      function renderProcs() {
+        if (!listEl || !ramEl) return;
+        const total = procs.reduce((acc, p) => acc + p.ram, 0);
+        ramEl.textContent = `总常驻 ${total}MB`;
+        listEl.innerHTML = procs.map((p) => `
+          <div class="lb-proc-row">
+            <span class="proc-name">${p.name}</span>
+            <span class="proc-eng">${p.engine}</span>
+            <span class="proc-ip">${p.ip} · ${p.tz}</span>
+            <span class="proc-ram">${p.ram}MB</span>
+          </div>
+        `).join('');
+      }
+
+      document.querySelectorAll('.seg-btn[data-engine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedEngine = btn.dataset.engine || 'obscura';
+          document.querySelectorAll('.seg-btn[data-engine]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
       });
-    });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (nameInput?.value || 'profile-new').trim() || 'profile-new';
+        const pKey = proxySelect?.value || 'us';
+        if (pKey === 'bad') {
+          if (msgEl) {
+            msgEl.textContent = '代理校验失败（unreachable.proxy:9999）· 已阻断直连，未启动进程';
+            msgEl.dataset.error = 'true';
+          }
+          return;
+        }
+        const meta = proxyMap[pKey] || proxyMap.us;
+        const isLp = selectedEngine === 'lightpanda';
+        procs.unshift({
+          name,
+          engine: isLp ? 'Lightpanda' : 'Obscura',
+          ip: meta.ip,
+          tz: meta.tz,
+          cdp: `:${9221 + procs.length}`,
+          ram: isLp ? 16 : 22,
+        });
+        if (procs.length > 4) procs.pop();
+        if (msgEl) {
+          msgEl.textContent = `已启动 ${name}（${isLp ? 'Lightpanda 16MB' : 'Obscura 22MB'}）· 时区已对齐 ${meta.tz}`;
+          msgEl.dataset.error = 'false';
+        }
+        renderProcs();
+      });
+
+      renderProcs();
+    })();
   </script>
 </body>
 </html>
