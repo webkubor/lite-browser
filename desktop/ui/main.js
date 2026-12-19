@@ -183,11 +183,17 @@ $('feedback-form').addEventListener('submit', async (ev) => {
   button.disabled = true;
   $('feedback-status').textContent = '正在提交…';
   const title = $('feedback-title-input').value;
+  const traceId = `LB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const envNote = [
+    `Trace ID: ${traceId}`,
+    `环境: ${navigator.platform || 'unknown'} / ${navigator.language || ''}`,
+    `窗口: ${window.innerWidth}x${window.innerHeight}`,
+  ].join('\n');
   try {
     const res = await invoke('submit_product_feedback', {
       kind: $('feedback-kind').value,
-      title,
-      body: $('feedback-body').value,
+      title: `[${traceId}] ${title}`,
+      body: `${$('feedback-body').value}\n\n--- 环境诊断 ---\n${envNote}`,
       contact: $('feedback-contact').value || null,
     });
     const seq = res?.item?.seq;
@@ -199,7 +205,7 @@ $('feedback-form').addEventListener('submit', async (ev) => {
       saved.unshift({ seq, receipt_token: receipt, title, createdAt: new Date().toISOString() });
       localStorage.setItem(FEEDBACK_RECEIPTS_KEY, JSON.stringify(saved.slice(0, 20)));
     }
-    $('feedback-status').textContent = seq ? `已提交，单号 #${seq}，感谢反馈！` : '已提交，感谢反馈！';
+    $('feedback-status').textContent = seq ? `已提交（${traceId} · 单号 #${seq}），感谢反馈！` : `已提交（${traceId}），感谢反馈！`;
     ev.target.reset();
   } catch (e) {
     $('feedback-status').textContent = `提交失败：${e}`;
